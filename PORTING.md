@@ -7,3 +7,8 @@
 - Validate recipes, loot, models, tags, creative tabs and block interactions on client and server.
 
 No compatibility claims until verified.
+
+
+## Minecraft 26.1 gameplay validation — 2026-12-07
+
+User tested the JAR from workflow 47924486901. All ten checks passed: launch, creative tab, all 16 colours, textures/models, placement/orientation, crafting, stonecutting, mining drops, fence/wall connections, gate/button functionality. Dedicated server and other Minecraft versions are not yet runtime validated.
