@@ -140,7 +140,7 @@ jobs:
                   raise SystemExit(f'Unexpected original requirements in {path}')
               conditions = criteria['has_the_recipe']['conditions']
               conditions['recipes'] = [conditions.pop('recipe')]
-              data['requirements'] = [expected]
+              assert set(name for group in requirements for name in group) == set(criteria), path
               path.write_text(json.dumps(data, indent=2))
               changed += 1
           if changed < 100:
@@ -226,7 +226,8 @@ jobs:
                       ready = True
                       p.stdin.write('stop\n')
                       p.stdin.flush()
-              if not ready or errors or p.poll() != 0:
+              exit_code = p.wait(timeout=20)
+              if not ready or errors or exit_code != 0:
                   raise SystemExit(f'Smoke test failed: ready={ready}, errors={len(errors)}, exit={p.poll()}')
               print('Dedicated server loaded world and stopped successfully')
           finally:
