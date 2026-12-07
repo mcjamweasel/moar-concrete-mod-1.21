@@ -1,0 +1,25 @@
+name: Baseline and mapping migration
+on:
+  workflow_dispatch:
+  push:
+    branches: ['porting/26.x']
+permissions:
+  contents: read
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Baseline build
+        run: bash gradlew build --no-daemon
+      - name: Migrate Yarn to Mojang mappings
+        run: bash gradlew migrateMappings --mappings 'net.minecraft:mappings:1.21.6' --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mojang-mapped-sources
+          path: remappedSrc/
+          if-no-files-found: error
