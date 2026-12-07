@@ -62,6 +62,10 @@ jobs:
           java-version: '25'
       - name: Compile 26.1 candidate
         run: bash gradlew build --no-daemon
+      - name: Test data generation
+        run: bash gradlew runDatagen --no-daemon
+      - name: Rebuild with generated resources
+        run: bash gradlew build --no-daemon
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -73,3 +77,4 @@ jobs:
             gradle.properties
             gradle/wrapper/gradle-wrapper.properties
             build/libs/
+            src/main/generated/
