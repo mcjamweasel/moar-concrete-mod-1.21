@@ -88,17 +88,18 @@ jobs:
               implementation files('mojang-local/org/lwjgl/lwjgl-freetype/3.4.1-mojang-2.15.0.3/lwjgl-freetype-3.4.1-mojang-2.15.0.3.jar')
           }
           EOF
-      - name: Test registry-based vanilla concrete lookup
-        if: matrix.minecraft == '26.2' || matrix.minecraft == '26.3'
+      - name: Verify permanent registry-based vanilla concrete lookup
         run: |
           python3 - <<'PY'
           import re
           from pathlib import Path
+          matches = []
           for p in Path('src/main/java').rglob('*.java'):
-              s=p.read_text()
-              t=re.sub(r'\bBlocks\.([A-Z_]+_CONCRETE)\b',lambda m:'net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath("minecraft", "'+m[1].lower()+'"))',s)
-              if t!=s:
-                  p.write_text(t)
+              for m in re.finditer(r'\bBlocks\.([A-Z_]+_CONCRETE)\b', p.read_text()):
+                  matches.append(f'{p}: {m.group(0)}')
+          if matches:
+              raise SystemExit('Legacy concrete references remain:\n' + '\n'.join(matches))
+          print('No legacy vanilla concrete field references remain')
           PY
       - name: Isolate runtime compilation from datagen
         if: matrix.minecraft == '26.2' || matrix.minecraft == '26.3'
