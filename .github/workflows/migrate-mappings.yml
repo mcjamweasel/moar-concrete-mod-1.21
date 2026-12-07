@@ -63,7 +63,7 @@ jobs:
           PY
       - name: Add Minecraft library repository
         run: |
-          printf '\nrepositories { maven { url = uri("https://libraries.minecraft.net/") } }\n' >> build.gradle
+          printf '\nrepositories { exclusiveContent { forRepository { maven { url = uri("https://libraries.minecraft.net/"); metadataSources { artifact() } } }; filter { includeVersion("org.lwjgl", "lwjgl-freetype", "3.4.1-mojang-2.15.0.3") } } }\n' >> build.gradle
       - name: Diagnose 26.2 missing library
         if: matrix.minecraft == '26.2'
         run: |
