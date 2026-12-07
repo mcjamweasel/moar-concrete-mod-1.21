@@ -14,8 +14,14 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
       - name: Migrate Yarn to Mojang mappings
-        run: bash gradlew migrateMappings --mappings 'net.minecraft:mappings:1.21.6' --no-daemon
+        run: |
+          for attempt in 1 2 3; do
+            if bash gradlew migrateMappings --mappings 'net.minecraft:mappings:1.21.6' --no-daemon; then exit 0; fi
+            if [ "$attempt" -lt 3 ]; then sleep $((attempt * 60)); fi
+          done
+          exit 1
       - name: Prepare 26.1 candidate
         run: |
           cp -r remappedSrc/. src/main/java/
