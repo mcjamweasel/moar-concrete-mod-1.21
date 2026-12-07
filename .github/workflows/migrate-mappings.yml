@@ -150,6 +150,34 @@ jobs:
               json.loads(path.read_text())
           print('All adapted advancement files parse as valid JSON')
           PY
+      - name: Compare slab loot with vanilla Minecraft
+        if: matrix.minecraft == '26.3'
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request, zipfile, io, hashlib
+          from pathlib import Path
+          def get(url):
+              return urllib.request.urlopen(url, timeout=90).read()
+          manifest = json.loads(get('https://piston-meta.mojang.com/mc/game/version_manifest_v2.json'))
+          version = json.loads(get(next(v['url'] for v in manifest['versions'] if v['id']=='26.3')))
+          download = version['downloads']['server']
+          raw = get(download['url'])
+          assert hashlib.sha1(raw).hexdigest() == download['sha1']
+          with zipfile.ZipFile(io.BytesIO(raw)) as outer:
+              nested = next(n for n in outer.namelist() if n.startswith('META-INF/versions/') and n.endswith('.jar'))
+              with zipfile.ZipFile(io.BytesIO(outer.read(nested))) as vanilla:
+                  name = 'data/minecraft/loot_table/blocks/stone_slab.json'
+                  template = json.loads(vanilla.read(name))
+          print('Vanilla slab loot:', json.dumps(template, indent=2))
+          root = Path('src/main/generated/data/moarconcrete/loot_table/blocks')
+          paths = list(root.glob('*_slab.json'))
+          assert len(paths) == 32, paths
+          for path in paths:
+              old = json.loads(path.read_text())
+              new = json.loads(json.dumps(template).replace('minecraft:stone_slab', 'moarconcrete:' + path.stem))
+              print(path.name, 'matches vanilla template:', old == new)
+              path.write_text(json.dumps(new, indent=2))
+          PY
       - name: Compile against target Minecraft
         env:
           MC_VERSION: ${{ matrix.minecraft }}
