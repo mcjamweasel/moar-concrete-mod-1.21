@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "C": "minecraft:cyan_concrete",
+    "I": "minecraft:iron_bars"
+  },
+  "pattern": [
+    "CIC",
+    "CIC",
+    "   "
+  ],
+  "result": {
+    "count": 3,
+    "id": "moarconcrete:cyan_concrete_fence"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "C": "minecraft:blue_concrete",
+    "I": "minecraft:iron_bars"
+  },
+  "pattern": [
+    "ICI",
+    "ICI",
+    "   "
+  ],
+  "result": {
+    "id": "moarconcrete:blue_concrete_gate"
+  }
+}

@@ -1,22 +1,21 @@
 package net.mcjamweasel.moarconcrete.datagen;
 
-import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
+import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricRecipeProvider;
 import net.mcjamweasel.moarconcrete.ModBlockGroups;
-import net.minecraft.data.recipe.RecipeExporter;
-import net.minecraft.data.recipe.RecipeGenerator;
-import net.minecraft.item.Items;
-import net.minecraft.recipe.Ingredient;
-import net.minecraft.recipe.book.RecipeCategory;
-import net.minecraft.registry.RegistryWrapper;
-
+import net.minecraft.core.HolderLookup;
+import net.minecraft.data.recipes.RecipeCategory;
+import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.data.recipes.RecipeProvider;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 public class ModRecipeProvider extends FabricRecipeProvider {
 
 
-    public ModRecipeProvider(FabricDataOutput output, CompletableFuture<RegistryWrapper.WrapperLookup> registriesFuture) {
+    public ModRecipeProvider(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
         super(output, registriesFuture);
     }
 
@@ -25,39 +24,39 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 //Stone cutting for stairs, slabs, walls, bricks, panels.
 //Crafting table for all.
     @Override
-    protected RecipeGenerator getRecipeGenerator(RegistryWrapper.WrapperLookup wrapperLookup, RecipeExporter recipeExporter) {
-        return new RecipeGenerator(wrapperLookup, recipeExporter) {
+    protected RecipeProvider createRecipeProvider(HolderLookup.Provider wrapperLookup, RecipeOutput recipeExporter) {
+        return new RecipeProvider(wrapperLookup, recipeExporter) {
             @Override
-            public void generate() {
+            public void buildRecipes() {
 
                 //Create stairs recipes
                 for (ModBlockGroups.MCBlock coloredBlock : ModBlockGroups.MC_STAIRS) {
-                    offerStonecuttingRecipe(
+                    stonecutterResultFromBase(
                             RecipeCategory.BUILDING_BLOCKS,
                             coloredBlock.customBlock(),
                             coloredBlock.vanillaSource()
                     );
 
-                    createShaped(RecipeCategory.BUILDING_BLOCKS, coloredBlock.customBlock(), 4)
+                    shaped(RecipeCategory.BUILDING_BLOCKS, coloredBlock.customBlock(), 4)
                             .pattern("C  ")
                             .pattern("CC ")
                             .pattern("CCC")
-                            .input('C', Ingredient.ofItems(coloredBlock.vanillaSource()))
-                            .criterion(hasItem(coloredBlock.vanillaSource()), conditionsFromItem(coloredBlock.vanillaSource()))
-                            .offerTo(exporter);
+                            .define('C', Ingredient.of(coloredBlock.vanillaSource()))
+                            .unlockedBy(getHasName(coloredBlock.vanillaSource()), has(coloredBlock.vanillaSource()))
+                            .save(output);
                 }
 
 
                 //Create Slab recipes
                 for (List<ModBlockGroups.MCBlock> group : ModBlockGroups.mcSlabDropGroup) {
                     for (ModBlockGroups.MCBlock coloredBlock : group) {
-                        offerStonecuttingRecipe(
+                        stonecutterResultFromBase(
                             RecipeCategory.BUILDING_BLOCKS,
                             coloredBlock.customBlock(),
                             coloredBlock.vanillaSource(),
                             2);
 
-                        offerSlabRecipe(
+                        slab(
                             RecipeCategory.BUILDING_BLOCKS,
                             coloredBlock.customBlock(),
                             coloredBlock.vanillaSource());
@@ -67,12 +66,12 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 
                 //Create wall recipes
                 for (ModBlockGroups.MCBlock coloredBlock : ModBlockGroups.MC_WALL) {
-                    offerWallRecipe(
+                    wall(
                             RecipeCategory.BUILDING_BLOCKS,
                             coloredBlock.customBlock(),
                             coloredBlock.vanillaSource());
 
-                    offerStonecuttingRecipe(
+                    stonecutterResultFromBase(
                             RecipeCategory.BUILDING_BLOCKS,
                             coloredBlock.customBlock(),
                             coloredBlock.vanillaSource());
@@ -81,46 +80,46 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 
                 //Create fence recipes
                 for (ModBlockGroups.MCBlock coloredBlock : ModBlockGroups.MC_FENCE) {
-                    createShaped(RecipeCategory.BUILDING_BLOCKS, coloredBlock.customBlock(), 3)
+                    shaped(RecipeCategory.BUILDING_BLOCKS, coloredBlock.customBlock(), 3)
                             .pattern("CIC")
                             .pattern("CIC")
                             .pattern("   ")
-                            .input('C', Ingredient.ofItems(coloredBlock.vanillaSource()))
-                            .input('I', Ingredient.ofItems(Items.IRON_BARS))
-                            .criterion(hasItem(coloredBlock.vanillaSource()), conditionsFromItem(coloredBlock.vanillaSource()))
-                            .criterion(hasItem(Items.IRON_BARS), conditionsFromItem(Items.IRON_BARS))
-                            .offerTo(exporter);
+                            .define('C', Ingredient.of(coloredBlock.vanillaSource()))
+                            .define('I', Ingredient.of(Items.IRON_BARS))
+                            .unlockedBy(getHasName(coloredBlock.vanillaSource()), has(coloredBlock.vanillaSource()))
+                            .unlockedBy(getHasName(Items.IRON_BARS), has(Items.IRON_BARS))
+                            .save(output);
                 }
 
 
                 //Create fence gate recipes
                 for (ModBlockGroups.MCBlock coloredBlock : ModBlockGroups.MC_GATE) {
-                    createShaped(RecipeCategory.BUILDING_BLOCKS, coloredBlock.customBlock(), 1)
+                    shaped(RecipeCategory.BUILDING_BLOCKS, coloredBlock.customBlock(), 1)
                             .pattern("ICI")
                             .pattern("ICI")
                             .pattern("   ")
-                            .input('C', Ingredient.ofItems(coloredBlock.vanillaSource()))
-                            .input('I', Ingredient.ofItems(Items.IRON_BARS))
-                            .criterion(hasItem(coloredBlock.vanillaSource()), conditionsFromItem(coloredBlock.vanillaSource()))
-                            .criterion(hasItem(Items.IRON_BARS), conditionsFromItem(Items.IRON_BARS))
-                            .offerTo(exporter);
+                            .define('C', Ingredient.of(coloredBlock.vanillaSource()))
+                            .define('I', Ingredient.of(Items.IRON_BARS))
+                            .unlockedBy(getHasName(coloredBlock.vanillaSource()), has(coloredBlock.vanillaSource()))
+                            .unlockedBy(getHasName(Items.IRON_BARS), has(Items.IRON_BARS))
+                            .save(output);
                 }
 
 
                 //Create button recipes
                 for (ModBlockGroups.MCBlock coloredBlock : ModBlockGroups.MC_BUTTON) {
-                    createShapeless(RecipeCategory.REDSTONE, coloredBlock.customBlock(), 1)
-                            .input(coloredBlock.vanillaSource())
+                    shapeless(RecipeCategory.REDSTONE, coloredBlock.customBlock(), 1)
+                            .requires(coloredBlock.vanillaSource())
                             .group("concrete_buttons")
-                            .criterion(hasItem(coloredBlock.vanillaSource()), conditionsFromItem(coloredBlock.vanillaSource()))
-                            .offerTo(exporter);
+                            .unlockedBy(getHasName(coloredBlock.vanillaSource()), has(coloredBlock.vanillaSource()))
+                            .save(output);
                 }
 
                 //Create panel recipes
                 for (ModBlockGroups.MCBlock coloredBlock : ModBlockGroups.MC_PANEL) {
-                    offerStainedGlassPaneRecipe(coloredBlock.customBlock(), coloredBlock.vanillaSource());
+                    stainedGlassPaneFromStainedGlass(coloredBlock.customBlock(), coloredBlock.vanillaSource());
 
-                    offerStonecuttingRecipe(
+                    stonecutterResultFromBase(
                             RecipeCategory.BUILDING_BLOCKS,
                             coloredBlock.customBlock(),
                             coloredBlock.vanillaSource(),
@@ -129,18 +128,18 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 
                 //Create bricks recipes
                 for (ModBlockGroups.MCBlock coloredBlock : ModBlockGroups.MC_BRICKS) {
-                    offerStonecuttingRecipe(
+                    stonecutterResultFromBase(
                             RecipeCategory.BUILDING_BLOCKS,
                             coloredBlock.customBlock(),
                             coloredBlock.vanillaSource());
 
-                    createShaped(RecipeCategory.BUILDING_BLOCKS, coloredBlock.customBlock(), 4)
+                    shaped(RecipeCategory.BUILDING_BLOCKS, coloredBlock.customBlock(), 4)
                             .pattern("CC ")
                             .pattern("CC ")
                             .pattern("   ")
-                            .input('C', Ingredient.ofItems(coloredBlock.vanillaSource()))
-                            .criterion(hasItem(coloredBlock.vanillaSource()), conditionsFromItem(coloredBlock.vanillaSource()))
-                            .offerTo(exporter);
+                            .define('C', Ingredient.of(coloredBlock.vanillaSource()))
+                            .unlockedBy(getHasName(coloredBlock.vanillaSource()), has(coloredBlock.vanillaSource()))
+                            .save(output);
                 }
             }
         };

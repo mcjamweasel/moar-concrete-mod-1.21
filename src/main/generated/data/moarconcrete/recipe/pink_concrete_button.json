@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "concrete_buttons",
+  "ingredients": [
+    "minecraft:pink_concrete"
+  ],
+  "result": {
+    "id": "moarconcrete:pink_concrete_button"
+  }
+}

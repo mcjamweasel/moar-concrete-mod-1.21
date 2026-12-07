@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "C": "minecraft:brown_concrete"
+  },
+  "pattern": [
+    "CC ",
+    "CC ",
+    "   "
+  ],
+  "result": {
+    "count": 4,
+    "id": "moarconcrete:brown_concrete_bricks"
+  }
+}

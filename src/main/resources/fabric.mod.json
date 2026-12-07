@@ -1,37 +1,37 @@
 {
-	"schemaVersion": 1,
-	"id": "moarconcrete",
-	"version": "1.6.1",
-	"name": "Moar Concrete",
-	"description": "Adds moar concrete - specifically, slabs, stairs, walls, fences & gates, bricks, panels and buttons. Made (badly) by McJamweasel",
-	"authors": [
-		"McJamweasel"
-	],
-	"contact": {
-		"homepage": "https://fabricmc.net/",
-		"sources": "https://github.com/FabricMC/fabric-example-mod"
-	},
-	"license": "MIT",
-	"icon": "assets/moarconcrete/icon.png",
-	"environment": "*",
-	"entrypoints": {
-		"main": [
-			"net.mcjamweasel.moarconcrete.MoarConcrete"
-		],
-		"client": [
-			"net.mcjamweasel.moarconcrete.MoarConcreteClient"
-		],
-		"fabric-datagen": [
-			"net.mcjamweasel.moarconcrete.MoarConcreteDataGenerator"
-		]
-	},
-	"depends": {
-		"fabricloader": ">=0.16.9",
-		"minecraft": ">=1.21.6",
-		"java": ">=21",
-		"fabric-api": "*"
-	},
-	"suggests": {
-		"another-mod": "*"
-	}
+  "schemaVersion": 1,
+  "id": "moarconcrete",
+  "version": "${version}",
+  "name": "Moar Concrete",
+  "description": "Adds moar concrete - specifically, slabs, stairs, walls, fences & gates, bricks, panels and buttons. Made (badly) by McJamweasel",
+  "authors": [
+    "McJamweasel"
+  ],
+  "contact": {
+    "homepage": "https://fabricmc.net/",
+    "sources": "https://github.com/FabricMC/fabric-example-mod"
+  },
+  "license": "MIT",
+  "icon": "assets/moarconcrete/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "net.mcjamweasel.moarconcrete.MoarConcrete"
+    ],
+    "client": [
+      "net.mcjamweasel.moarconcrete.MoarConcreteClient"
+    ],
+    "fabric-datagen": [
+      "net.mcjamweasel.moarconcrete.MoarConcreteDataGenerator"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.5",
+    "minecraft": "26.1",
+    "java": ">=25",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "another-mod": "*"
+  }
 }

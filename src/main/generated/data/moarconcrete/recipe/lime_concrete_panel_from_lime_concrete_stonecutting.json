@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "minecraft:lime_concrete",
+  "result": {
+    "count": 4,
+    "id": "moarconcrete:lime_concrete_panel"
+  }
+}
