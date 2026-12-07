@@ -56,8 +56,18 @@ jobs:
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
               f.write('version='+versions[-1]+'\n')
           PY
+      - name: Add Minecraft library repository
+        run: |
+          printf '\nrepositories { maven { url = uri("https://libraries.minecraft.net/") } }\n' >> build.gradle
       - name: Compile against target Minecraft
         env:
           MC_VERSION: ${{ matrix.minecraft }}
           API_VERSION: ${{ steps.api.outputs.version }}
-        run: bash gradlew build --no-daemon -Pminecraft_version="$MC_VERSION" -Pfabric_version="$API_VERSION"
+        run: |
+          bash gradlew build --no-daemon -Pminecraft_version="$MC_VERSION" -Pfabric_version="$API_VERSION" --stacktrace
+      - name: Test target data generation
+        if: matrix.minecraft == '26.1.1' || matrix.minecraft == '26.1.2'
+        env:
+          MC_VERSION: ${{ matrix.minecraft }}
+          API_VERSION: ${{ steps.api.outputs.version }}
+        run: bash gradlew runDatagen --no-daemon -Pminecraft_version="$MC_VERSION" -Pfabric_version="$API_VERSION"
