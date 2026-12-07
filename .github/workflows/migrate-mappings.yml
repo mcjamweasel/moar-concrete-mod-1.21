@@ -53,6 +53,7 @@ jobs:
               }
               for old, new in renames.items():
                   s=s.replace(old,new)
+              s=s.replace('ModBlockTagsProvider','ModBlockTagProvider')
               p.write_text(s)
           PY
       - uses: actions/setup-java@v4
