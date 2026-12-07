@@ -16,3 +16,11 @@ User tested the JAR from workflow 47924486901. All ten checks passed: launch, cr
 
 ## Shared 26.1 JAR validation
 User tested the same artifact from run 47930506347 on 26.1.1 and 26.1.2. All six checks on each passed: launch, creative tab and blocks, textures/models, crafting/stonecutting, mining drops, placement/interactions. Original 26.1 gameplay passed on the preceding build; shared artifact differs in Minecraft metadata. Dedicated server and existing saves remain unverified.
+
+## Minecraft 26.2 and 26.3 runtime validation
+
+26.2: user reported initial runtime success on artifact 16112548537 from run 47937335364. Dedicated server world startup and clean shutdown passed in run 47943620253.
+
+26.3: user tested artifact 16115241501 from run 47943020534 (commit c8578cf). Nine checks passed: world creation/loading, creative tab, placement/textures, crafting, stonecutting, recipe book unlocks, wall/fence connectivity, gates/buttons, save/reload. Block drops not confirmed; no failures reported. Dedicated server world startup and clean shutdown passed.
+
+Run 47943620253 passed all five version jobs. Runtime-only builds for 26.2 and 26.3 still use temporary CI source transformations and exclude datagen classes. Native datagen restoration and permanent integration remain outstanding. No release published.
