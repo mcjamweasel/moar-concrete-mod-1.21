@@ -137,11 +137,14 @@ jobs:
               if not any('has_the_recipe' in group for group in requirements):
                   raise SystemExit(f'Unexpected original requirements in {path}')
               data['requirements'] = [expected]
-              path.write_text(json.dumps(data, indent=2) + '\\n')
+              path.write_text(json.dumps(data, indent=2))
               changed += 1
           if changed < 100:
               raise SystemExit(f'Unexpectedly few recipe advancements updated: {changed}')
           print(f'Adapted {changed} recipe advancements for Minecraft 26.3')
+          for path in root.rglob('*.json'):
+              json.loads(path.read_text())
+          print('All adapted advancement files parse as valid JSON')
           PY
       - name: Compile against target Minecraft
         env:
@@ -149,6 +152,24 @@ jobs:
           API_VERSION: ${{ steps.api.outputs.version }}
         run: |
           bash gradlew build --no-daemon -Pminecraft_version="$MC_VERSION" -Pfabric_version="$API_VERSION" --stacktrace
+      - name: Verify JSON resources embedded in candidate JAR
+        if: matrix.minecraft == '26.2' || matrix.minecraft == '26.3'
+        run: |
+          python3 - <<'PY'
+          import json, zipfile
+          from pathlib import Path
+          jars = [p for p in Path('build/libs').glob('*.jar') if not p.name.endswith('-sources.jar')]
+          if len(jars) != 1:
+              raise SystemExit(f'Expected exactly one runtime JAR, found: {jars}')
+          with zipfile.ZipFile(jars[0]) as z:
+              names = [n for n in z.namelist() if n.endswith('.json') and n.startswith(('data/', 'assets/'))]
+              for name in names:
+                  try:
+                      json.loads(z.read(name).decode('utf-8'))
+                  except Exception as e:
+                      raise SystemExit(f'Invalid packaged JSON {name}: {e}')
+          print(f'Validated {len(names)} packaged JSON resources in {jars[0]}')
+          PY
       - uses: actions/upload-artifact@v4
         if: matrix.minecraft == '26.2' || matrix.minecraft == '26.3'
         with:
