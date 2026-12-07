@@ -116,6 +116,33 @@ jobs:
           cat >> build.gradle <<'EOF'
           sourceSets.main.java.exclude '**/datagen/**', '**/MoarConcreteDataGenerator.java'
           EOF
+      - name: Adapt recipe advancement requirements for Minecraft 26.3
+        if: matrix.minecraft == '26.3'
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          root = Path('src/main/generated/data/moarconcrete/advancement/recipes')
+          changed = 0
+          for path in root.rglob('*.json'):
+              data = json.loads(path.read_text())
+              criteria = data.get('criteria', {})
+              if 'has_the_recipe' not in criteria:
+                  continue
+              requirements = data.get('requirements', [])
+              expected = [name for name in criteria if name != 'has_the_recipe']
+              if not expected:
+                  raise SystemExit(f'No non-recipe unlock criterion in {path}')
+              if not any('has_the_recipe' in group for group in requirements):
+                  raise SystemExit(f'Unexpected original requirements in {path}')
+              data['requirements'] = [expected]
+              path.write_text(json.dumps(data, indent=2) + '\\n')
+              changed += 1
+          if changed < 100:
+              raise SystemExit(f'Unexpectedly few recipe advancements updated: {changed}')
+          print(f'Adapted {changed} recipe advancements for Minecraft 26.3')
+          PY
       - name: Compile against target Minecraft
         env:
           MC_VERSION: ${{ matrix.minecraft }}
