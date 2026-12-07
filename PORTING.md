@@ -12,3 +12,7 @@ No compatibility claims until verified.
 ## Minecraft 26.1 gameplay validation — 2026-12-07
 
 User tested the JAR from workflow 47924486901. All ten checks passed: launch, creative tab, all 16 colours, textures/models, placement/orientation, crafting, stonecutting, mining drops, fence/wall connections, gate/button functionality. Dedicated server and other Minecraft versions are not yet runtime validated.
+
+
+## Shared 26.1 JAR validation
+User tested the same artifact from run 47930506347 on 26.1.1 and 26.1.2. All six checks on each passed: launch, creative tab and blocks, textures/models, crafting/stonecutting, mining drops, placement/interactions. Original 26.1 gameplay passed on the preceding build; shared artifact differs in Minecraft metadata. Dedicated server and existing saves remain unverified.
