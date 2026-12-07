@@ -79,6 +79,7 @@ jobs:
                   p.parent.mkdir(parents=True,exist_ok=True)
                   p.write_bytes(b)
           PY
+          printf '\n' >> build.gradle
           cat >> build.gradle <<'EOF'
           configurations.configureEach {
               exclude group: 'org.lwjgl', module: 'lwjgl-freetype'
