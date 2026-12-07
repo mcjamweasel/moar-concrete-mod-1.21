@@ -38,6 +38,21 @@ jobs:
           p.write_text(json.dumps(d,indent=2)+'\n')
           for p in Path('src/main/java').rglob('*.java'):
               s=p.read_text().replace('ItemGroupEvents','CreativeModeTabEvents').replace('FabricItemGroupEntries','FabricCreativeModeTabOutput').replace('FabricItemGroup','FabricCreativeModeTab')
+              renames = {
+                  'net.fabricmc.fabric.api.itemgroup.v1': 'net.fabricmc.fabric.api.creativetab.v1',
+                  'modifyEntriesEvent': 'modifyOutputEvent',
+                  'addAfter(': 'insertAfter(',
+                  'addBefore(': 'insertBefore(',
+                  'FabricBlockLootTableProvider': 'FabricBlockLootSubProvider',
+                  'FabricTagProvider': 'FabricTagsProvider',
+                  'BlockTagProvider': 'BlockTagsProvider',
+                  'FabricDataOutput': 'FabricPackOutput',
+                  'FabricRecipeExporter': 'FabricRecipeOutput',
+                  'ResourceLocation': 'Identifier',
+                  'net.minecraft.block.*': 'net.minecraft.world.level.block.*',
+              }
+              for old, new in renames.items():
+                  s=s.replace(old,new)
               p.write_text(s)
           PY
       - uses: actions/setup-java@v4
