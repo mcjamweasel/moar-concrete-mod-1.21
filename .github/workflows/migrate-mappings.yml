@@ -64,6 +64,25 @@ jobs:
       - name: Add Minecraft library repository
         run: |
           printf '\nrepositories { maven { url = uri("https://libraries.minecraft.net/") } }\n' >> build.gradle
+      - name: Diagnose 26.2 missing library
+        if: matrix.minecraft == '26.2'
+        run: |
+          python3 - <<'PY'
+          import urllib.request, json
+          manifest=json.load(urllib.request.urlopen('https://piston-meta.mojang.com/mc/game/version_manifest_v2.json',timeout=30))
+          version=next(v for v in manifest['versions'] if v['id']=='26.2')
+          data=json.load(urllib.request.urlopen(version['url'],timeout=30))
+          for lib in data['libraries']:
+              if 'lwjgl-freetype' in lib['name']:
+                  print(json.dumps(lib))
+                  url=lib.get('downloads',{}).get('artifact',{}).get('url')
+                  if url:
+                      try:
+                          with urllib.request.urlopen(urllib.request.Request(url,method='HEAD'),timeout=30) as response:
+                              print('Artifact HTTP status:',response.status)
+                      except Exception as e:
+                          print('Artifact request failed:',e)
+          PY
       - name: Compile against target Minecraft
         env:
           MC_VERSION: ${{ matrix.minecraft }}
