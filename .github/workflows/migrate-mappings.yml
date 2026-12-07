@@ -61,28 +61,32 @@ jobs:
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
               f.write('version='+versions[-1]+'\n')
           PY
-      - name: Add Minecraft library repository
-        run: |
-          printf '\nrepositories { exclusiveContent { forRepository { maven { url = uri("https://libraries.minecraft.net/"); metadataSources { artifact() } } }; filter { includeVersion("org.lwjgl", "lwjgl-freetype", "3.4.1-mojang-2.15.0.3") } } }\n' >> build.gradle
-      - name: Diagnose 26.2 missing library
+      - name: Resolve Mojang FreeType locally
         if: matrix.minecraft == '26.2'
         run: |
           python3 - <<'PY'
-          import urllib.request, json
+          import urllib.request, json, hashlib
+          from pathlib import Path
           manifest=json.load(urllib.request.urlopen('https://piston-meta.mojang.com/mc/game/version_manifest_v2.json',timeout=30))
           version=next(v for v in manifest['versions'] if v['id']=='26.2')
           data=json.load(urllib.request.urlopen(version['url'],timeout=30))
           for lib in data['libraries']:
-              if 'lwjgl-freetype' in lib['name']:
-                  print(json.dumps(lib))
-                  url=lib.get('downloads',{}).get('artifact',{}).get('url')
-                  if url:
-                      try:
-                          with urllib.request.urlopen(urllib.request.Request(url,method='HEAD'),timeout=30) as response:
-                              print('Artifact HTTP status:',response.status)
-                      except Exception as e:
-                          print('Artifact request failed:',e)
+              if lib['name'].startswith('org.lwjgl:lwjgl-freetype:3.4.1-mojang-2.15.0.3'):
+                  a=lib['downloads']['artifact']
+                  b=urllib.request.urlopen(a['url'],timeout=60).read()
+                  assert hashlib.sha1(b).hexdigest()==a['sha1']
+                  p=Path('mojang-local')/a['path']
+                  p.parent.mkdir(parents=True,exist_ok=True)
+                  p.write_bytes(b)
           PY
+          cat >> build.gradle <<'EOF'
+          configurations.configureEach {
+              exclude group: 'org.lwjgl', module: 'lwjgl-freetype'
+          }
+          dependencies {
+              implementation files('mojang-local/org/lwjgl/lwjgl-freetype/3.4.1-mojang-2.15.0.3/lwjgl-freetype-3.4.1-mojang-2.15.0.3.jar')
+          }
+          EOF
       - name: Compile against target Minecraft
         env:
           MC_VERSION: ${{ matrix.minecraft }}
