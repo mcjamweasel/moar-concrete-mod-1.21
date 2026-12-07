@@ -24,3 +24,7 @@ User tested the same artifact from run 47930506347 on 26.1.1 and 26.1.2. All six
 26.3: user tested artifact 16115241501 from run 47943020534 (commit c8578cf). Nine checks passed: world creation/loading, creative tab, placement/textures, crafting, stonecutting, recipe book unlocks, wall/fence connectivity, gates/buttons, save/reload. Block drops not confirmed; no failures reported. Dedicated server world startup and clean shutdown passed.
 
 Run 47943620253 passed all five version jobs. Runtime-only builds for 26.2 and 26.3 still use temporary CI source transformations and exclude datagen classes. Native datagen restoration and permanent integration remain outstanding. No release published.
+
+## 26.3 slab loot regression
+
+User found both double slab types dropped only one item. Official 26.3 vanilla loot tables use modifier/type/condition/match_block/state rather than the previous functions/function/conditions/block_state_property/properties format. Commit e3e9173 adapts all 32 slab tables during CI. All five jobs passed in run 47944330785. User tested artifact 16116092626: single and double concrete slabs and concrete brick slabs all dropped the correct quantities (4/4). All ten original gameplay categories now have passing results across the two candidate builds; full regression of the final release remains pending. Audit other loot tables and 26.2 compatibility before release.
