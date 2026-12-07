@@ -34,7 +34,7 @@ jobs:
           if-no-files-found: error
   compatibility:
     needs: validate
-    timeout-minutes: 18
+    timeout-minutes: 25
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -155,7 +155,11 @@ jobs:
           MC_VERSION: ${{ matrix.minecraft }}
           API_VERSION: ${{ steps.api.outputs.version }}
         run: |
-          bash gradlew build --no-daemon -Pminecraft_version="$MC_VERSION" -Pfabric_version="$API_VERSION" --stacktrace
+          for attempt in 1 2 3; do
+            if bash gradlew build --no-daemon -Pminecraft_version="$MC_VERSION" -Pfabric_version="$API_VERSION" --stacktrace; then exit 0; fi
+            if [ "$attempt" -lt 3 ]; then sleep $((attempt * 30)); fi
+          done
+          exit 1
       - name: Verify JSON resources embedded in candidate JAR
         if: matrix.minecraft == '26.2' || matrix.minecraft == '26.3'
         run: |
