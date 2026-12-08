@@ -41,3 +41,7 @@ Final client checklist: launch, create/load world, creative tab and all 16 colou
 ## RC1 Minecraft 26.3 final client regression — 2026-12-08
 
 User reported all 15 checks passed on RC1: launch, create/load world, creative tab and all colours, textures/models, placement/orientation, crafting, stonecutting, recipe unlocks, normal drops, single/double concrete slab drops, single/double brick slab drops, wall/fence connectivity, gates/buttons, save/reload, and loading a backup of an existing world. No failures reported. Loader/API versions not supplied; minimum-loader compatibility remains unverified. Other RC1 client targets and release approval remain pending.
+
+## RC1 Minecraft 26.2 final client regression — 2026-12-08
+
+User reported all 15 checks passed: launch, create/load world, creative tab and all colours, textures/models, placement/orientation, crafting, stonecutting, recipe unlocks, normal drops, single/double concrete slab drops, single/double brick slab drops, wall/fence connectivity, gates/buttons, save/reload and loading a backup of an existing world. No failures reported. Loader/API versions not supplied; minimum-loader compatibility remains unverified. Shared 26.1.x RC1 client validation and release approval remain pending.
