@@ -37,3 +37,7 @@ Historical runtime-only workarounds above have been superseded. Permanent regist
 RC1 packaging run 47960450651 produced artifacts 16123552682 (26.1.x), 16123636595 (26.2), 16124260076 (26.3). Separate 26.1.2 validation hit HTTP 429 and was requested to rerun. The final shared 26.1.x artifact must be tested on all three patch versions; separate matrix builds are not proof of binary compatibility. Final client regression, existing-world compatibility and minimum-loader validation remain pending. The 26.2 FreeType dependency workaround remains in CI. No release has been published.
 
 Final client checklist: launch, create/load world, creative tab and all 16 colours, textures/models, placement/orientation, crafting, stonecutting, recipe unlocks, normal block drops, both single/double slab types, wall/fence connections, gate/button operation, save/reload. Test a backup of an existing world, never the only copy. Record Minecraft, Loader, Fabric API and artifact ID with results.
+
+## RC1 Minecraft 26.3 final client regression — 2026-12-08
+
+User reported all 15 checks passed on RC1: launch, create/load world, creative tab and all colours, textures/models, placement/orientation, crafting, stonecutting, recipe unlocks, normal drops, single/double concrete slab drops, single/double brick slab drops, wall/fence connectivity, gates/buttons, save/reload, and loading a backup of an existing world. No failures reported. Loader/API versions not supplied; minimum-loader compatibility remains unverified. Other RC1 client targets and release approval remain pending.
