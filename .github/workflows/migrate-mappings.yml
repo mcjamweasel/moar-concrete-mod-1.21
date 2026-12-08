@@ -41,7 +41,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        minecraft: ['26.1.1', '26.1.2', '26.2', '26.3']
+        minecraft: ['26.1.1', '26.1.2', '26.2', '26.3', '26.4']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -104,7 +104,7 @@ jobs:
           print('No legacy vanilla concrete field references remain')
           PY
       - name: Set target Minecraft metadata
-        if: matrix.minecraft == '26.2' || matrix.minecraft == '26.3'
+        if: matrix.minecraft == '26.2' || matrix.minecraft == '26.3' || matrix.minecraft == '26.4'
         env:
           MC_VERSION: ${{ matrix.minecraft }}
         run: |
@@ -114,7 +114,7 @@ jobs:
           p=Path('src/main/resources/fabric.mod.json')
           d=json.loads(p.read_text())
           d['depends']['minecraft']=os.environ['MC_VERSION']
-          if os.environ['MC_VERSION'] == '26.3':
+          if os.environ['MC_VERSION'] in ('26.3', '26.4'):
               d['depends']['fabricloader']='>=0.19.3'
           p.write_text(json.dumps(d,indent=2)+'\n')
           PY
@@ -131,7 +131,7 @@ jobs:
           p=Path('src/main/resources/fabric.mod.json')
           d=json.loads(p.read_text())
           d['depends']['minecraft']=os.environ['MC_VERSION']
-          if os.environ['MC_VERSION'] == '26.3':
+          if os.environ['MC_VERSION'] in ('26.3', '26.4'):
               d['depends']['fabricloader']='>=0.19.3'
           p.write_text(json.dumps(d,indent=2)+'\n')
           PY
@@ -196,7 +196,7 @@ jobs:
                   assert 'has_the_recipe' in criteria and len(criteria) > 1, path
                   assert set(c for group in data['requirements'] for c in group) == set(criteria), path
                   conditions = criteria['has_the_recipe']['conditions']
-                  key = 'recipes' if os.environ['MC_VERSION'] == '26.3' else 'recipe'
+                  key = 'recipes' if os.environ['MC_VERSION'] in ('26.3', '26.4') else 'recipe'
                   assert key in conditions, path
               print(f'Audited {len(actual)} generated resources, {len(slabs)} slab tables and {len(advancements)} recipe advancements')
           PY
@@ -261,13 +261,13 @@ jobs:
                   p.wait()
           PY
       - uses: actions/upload-artifact@v4
-        if: always() && (matrix.minecraft == '26.2' || matrix.minecraft == '26.3')
+        if: always() && (matrix.minecraft == '26.2' || matrix.minecraft == '26.3' || matrix.minecraft == '26.4')
         with:
           name: server-smoke-logs-${{ matrix.minecraft }}
           path: server-smoke/logs/
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
-        if: matrix.minecraft == '26.2' || matrix.minecraft == '26.3'
+        if: matrix.minecraft == '26.2' || matrix.minecraft == '26.3' || matrix.minecraft == '26.4'
         with:
           name: moarconcrete-2.0.0-rc.1-mc${{ matrix.minecraft }}
           path: |
