@@ -20,11 +20,11 @@ jobs:
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v4
       - name: Compile permanent source
-        run: bash gradlew build --no-daemon -Pmod_version=2.0.0-rc.2+mc26.1
+        run: bash gradlew build --no-daemon -Pmod_version=2.0.0+mc26.1
       - name: Generate resources
         run: bash gradlew runDatagen --no-daemon
       - name: Rebuild
-        run: bash gradlew build --no-daemon -Pmod_version=2.0.0-rc.2+mc26.1
+        run: bash gradlew build --no-daemon -Pmod_version=2.0.0+mc26.1
       - name: Audit packaged translations
         run: |
           python3 - <<'PY'
@@ -48,7 +48,7 @@ jobs:
         run: git diff --exit-code -- src/main/generated
       - uses: actions/upload-artifact@v4
         with:
-          name: moarconcrete-2.0.0-rc.2-mc26.1.x
+          name: moarconcrete-2.0.0-mc26.1.x
           path: |
             build/libs/*.jar
             !build/libs/*-sources.jar
@@ -174,7 +174,7 @@ jobs:
           API_VERSION: ${{ steps.api.outputs.version }}
         run: |
           for attempt in 1 2 3; do
-            if bash gradlew build --no-daemon -Pmod_version="2.0.0-rc.2+mc$MC_VERSION" -Pminecraft_version="$MC_VERSION" -Pfabric_version="$API_VERSION" --stacktrace; then exit 0; fi
+            if bash gradlew build --no-daemon -Pmod_version="2.0.0+mc$MC_VERSION" -Pminecraft_version="$MC_VERSION" -Pfabric_version="$API_VERSION" --stacktrace; then exit 0; fi
             if [ "$attempt" -lt 3 ]; then sleep $((attempt * 30)); fi
           done
           exit 1
@@ -315,7 +315,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: matrix.minecraft == '26.2' || matrix.minecraft == '26.3' || matrix.minecraft == '26.4'
         with:
-          name: moarconcrete-2.0.0-rc.2-mc${{ matrix.minecraft }}
+          name: moarconcrete-2.0.0-mc${{ matrix.minecraft }}
           path: |
             build/libs/*.jar
             !build/libs/*-sources.jar
@@ -337,7 +337,7 @@ jobs:
           java-version: '25'
       - uses: actions/download-artifact@v4
         with:
-          name: moarconcrete-2.0.0-rc.2-mc26.3
+          name: moarconcrete-2.0.0-mc26.3
           path: build/libs
       - name: Resolve 26.4 Fabric API
         id: api
@@ -451,6 +451,6 @@ jobs:
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: moarconcrete-2.0.0-rc.2-mc26.3-26.4
+          name: moarconcrete-2.0.0-mc26.3-26.4
           path: build/libs/*.jar
           if-no-files-found: error
