@@ -1,0 +1,63 @@
+name: Publish approved 2.0.0 release
+on:
+  push:
+    branches: [porting/26.x]
+    paths: ['.github/workflows/publish-2.0.0.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency: publish-moarconcrete-2.0.0
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Download and verify approved artifacts
+        run: |
+          set -euo pipefail
+          mkdir release
+          gh api /repos/$GH_REPO/actions/artifacts/16220334877/zip > a.zip
+          gh api /repos/$GH_REPO/actions/artifacts/16221547585/zip > b.zip
+          gh api /repos/$GH_REPO/actions/artifacts/16220957118/zip > c.zip
+          echo 'c1c4ea20ab36721269c864ac870c99756efae7fcd5bcad1f7bb1d711dee849ba  a.zip' | sha256sum -c
+          echo '8fb90dc9eb772b483add05ec1729652246c5d4ad26182343ca0f7907b723d30e  b.zip' | sha256sum -c
+          echo '56a5793ce6c8dea053c09c59851930cec271000ce59e49e50dffc69a9b31148a  c.zip' | sha256sum -c
+          python3 - <<'PY'
+          import json, zipfile, io
+          from pathlib import Path
+          for archive, target, versions in [('a.zip','26.1',['26.1','26.1.1','26.1.2']),('b.zip','26.2',['26.2']),('c.zip','26.3',['26.3','26.4'])]:
+              with zipfile.ZipFile(archive) as z:
+                  jars=[n for n in z.namelist() if n.endswith('.jar') and not n.endswith('-sources.jar')]
+                  assert len(jars)==1, jars
+                  data=z.read(jars[0])
+              with zipfile.ZipFile(io.BytesIO(data)) as jar:
+                  assert jar.testzip() is None
+                  meta=json.loads(jar.read('fabric.mod.json'))
+                  assert meta['id']=='moarconcrete'
+                  assert meta['version']=='2.0.0+mc'+target, meta
+                  actual=meta['depends']['minecraft']
+                  assert sorted(actual if isinstance(actual,list) else [actual])==sorted(versions), meta
+                  assert len([n for n in jar.namelist() if n.startswith('assets/moarconcrete/lang/') and n.endswith('.json')])==17
+              Path('release', 'moarconcrete-2.0.0+mc'+target+'.jar').write_bytes(data)
+          PY
+      - name: Publish stable GitHub release
+        run: |
+          set -euo pipefail
+          if gh release view v2.0.0 >/dev/null 2>&1; then
+            echo 'Release already exists; refusing to overwrite'
+            exit 1
+          fi
+          cat > notes.md <<'EOF'
+          Moar Concrete 2.0.0 adds support for Minecraft 26.1, 26.1.1, 26.1.2, 26.2, 26.3 and 26.4, with three distribution JARs and 17 languages.
+
+          - Updated Minecraft and Fabric API compatibility and restored native data generation.
+          - Preserved existing block identifiers.
+          - Added British English, German, French, Spanish, Italian, Brazilian and European Portuguese, Polish, Russian, Ukrainian, Simplified and Traditional Chinese, Japanese, Korean, Dutch and Turkish.
+          - Translation feedback is welcome.
+
+          Choose the mc26.1 JAR for 26.1 through 26.1.2, mc26.2 for 26.2, or mc26.3 for 26.3 and 26.4. Requires Java 25, Fabric Loader and matching Fabric API. Back up worlds before upgrading.
+          EOF
+          gh release create v2.0.0 release/*.jar --target 6b56263432ad59e972052e5ad47e99d769ffe940 --title 'Moar Concrete 2.0.0' --notes-file notes.md --latest
+          gh release view v2.0.0 --json url,isDraft,isPrerelease,assets
