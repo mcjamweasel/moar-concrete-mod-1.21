@@ -190,6 +190,30 @@ jobs:
           assert counts['slab'] == 32 and counts['self'] > 0, counts
           print('Audited loot tables:', counts)
           PY
+      - name: Inspect target datagen API signatures
+        if: matrix.minecraft == '26.2' || matrix.minecraft == '26.3'
+        env:
+          MC_VERSION: ${{ matrix.minecraft }}
+          API_VERSION: ${{ steps.api.outputs.version }}
+        run: |
+          bash gradlew dependencies --configuration compileClasspath --no-daemon -Pminecraft_version="$MC_VERSION" -Pfabric_version="$API_VERSION"
+          python3 - <<'PY'
+          import subprocess, zipfile
+          from pathlib import Path
+          targets = ['net/fabricmc/fabric/api/datagen/v1/provider/FabricTagsProvider.class', 'net/fabricmc/fabric/api/datagen/v1/provider/FabricTagsProvider$BlockTagsProvider.class', 'net/fabricmc/fabric/api/datagen/v1/provider/FabricRecipeProvider.class', 'net/minecraft/data/recipes/RecipeProvider.class']
+          for root in [Path('.gradle'), Path.home()/'.gradle/caches']:
+              for p in root.rglob('*.jar'):
+                  if not any(k in p.name for k in ['minecraft','fabric-data-generation-api']):
+                      continue
+                  try:
+                      with zipfile.ZipFile(p) as z:
+                          found = set(z.namelist()).intersection(targets)
+                      for cls in sorted(found):
+                          print(p, cls, flush=True)
+                          subprocess.run(['javap','-protected','-classpath',str(p),cls[:-6].replace('/','.')],check=True)
+                  except zipfile.BadZipFile:
+                      pass
+          PY
       - name: Compile against target Minecraft
         env:
           MC_VERSION: ${{ matrix.minecraft }}
