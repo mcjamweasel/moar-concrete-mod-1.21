@@ -326,7 +326,7 @@ jobs:
           name: native-datagen-${{ matrix.minecraft }}
           path: src/main/generated/
           if-no-files-found: error
-  shared-binary-probe:
+  shared-binary-validation:
     needs: compatibility
     runs-on: ubuntu-latest
     timeout-minutes: 12
@@ -350,7 +350,7 @@ jobs:
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
               f.write('version='+versions[-1]+'\n')
           PY
-      - name: Extend candidate metadata only
+      - name: Package shared 26.3 and 26.4 candidate
         run: |
           python3 - <<'PY'
           import json, zipfile
@@ -366,6 +366,28 @@ jobs:
                       data=json.dumps(metadata).encode()
                   dst.writestr(entry,data)
           temp.replace(jar)
+          PY
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-datagen-26.3
+          path: compare/26.3
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-datagen-26.4
+          path: compare/26.4
+      - name: Compare native generated JSON across shared targets
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          def resources(version):
+              root = Path('compare') / version
+              return {str(p.relative_to(root)): json.loads(p.read_text()) for p in root.rglob('*.json')}
+          a, b = resources('26.3'), resources('26.4')
+          assert a and b
+          differences = sorted(k for k in a.keys() | b.keys() if a.get(k) != b.get(k))
+          assert not differences, f'Generated resource differences: {differences[:30]}'
+          print(f'{len(a)} generated JSON resources are equivalent')
           PY
       - name: Smoke test shared 26.3 binary on 26.4
         timeout-minutes: 7
@@ -429,6 +451,6 @@ jobs:
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: shared-26.3-26.4-experimental
+          name: moarconcrete-2.0.0-rc.2-mc26.3-26.4
           path: build/libs/*.jar
           if-no-files-found: error
