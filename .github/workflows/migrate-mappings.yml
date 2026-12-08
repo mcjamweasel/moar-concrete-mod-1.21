@@ -115,81 +115,26 @@ jobs:
           p.write_text(json.dumps(d,indent=2)+'\n')
           PY
 
-      - name: Adapt recipe advancement requirements for Minecraft 26.3
-        if: matrix.minecraft == '26.3'
-        run: |
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-
-          root = Path('src/main/generated/data/moarconcrete/advancement/recipes')
-          changed = 0
-          for path in root.rglob('*.json'):
-              data = json.loads(path.read_text())
-              criteria = data.get('criteria', {})
-              if 'has_the_recipe' not in criteria:
-                  continue
-              requirements = data.get('requirements', [])
-              expected = [name for name in criteria if name != 'has_the_recipe']
-              if not expected:
-                  raise SystemExit(f'No non-recipe unlock criterion in {path}')
-              if not any('has_the_recipe' in group for group in requirements):
-                  raise SystemExit(f'Unexpected original requirements in {path}')
-              conditions = criteria['has_the_recipe']['conditions']
-              conditions['recipes'] = [conditions.pop('recipe')]
-              assert set(name for group in requirements for name in group) == set(criteria), path
-              path.write_text(json.dumps(data, indent=2))
-              changed += 1
-          if changed < 100:
-              raise SystemExit(f'Unexpectedly few recipe advancements updated: {changed}')
-          print(f'Adapted {changed} recipe advancements for Minecraft 26.3')
-          for path in root.rglob('*.json'):
-              json.loads(path.read_text())
-          print('All adapted advancement files parse as valid JSON')
-          PY
-      - name: Audit and adapt block loot against target vanilla resources
-        if: matrix.minecraft == '26.2' || matrix.minecraft == '26.3'
+      - name: Test target data generation
         env:
           MC_VERSION: ${{ matrix.minecraft }}
+          API_VERSION: ${{ steps.api.outputs.version }}
+        timeout-minutes: 6
         run: |
           python3 - <<'PY'
-          import json, urllib.request, zipfile, io, hashlib, os, copy
+          import json, os
           from pathlib import Path
-          def get(url):
-              return urllib.request.urlopen(url, timeout=90).read()
-          mc = os.environ['MC_VERSION']
-          manifest = json.loads(get('https://piston-meta.mojang.com/mc/game/version_manifest_v2.json'))
-          version = json.loads(get(next(v['url'] for v in manifest['versions'] if v['id']==mc)))
-          download = version['downloads']['server']
-          raw = get(download['url'])
-          assert hashlib.sha1(raw).hexdigest() == download['sha1']
-          with zipfile.ZipFile(io.BytesIO(raw)) as outer:
-              nested = next(n for n in outer.namelist() if n.startswith('META-INF/versions/') and n.endswith('.jar'))
-              with zipfile.ZipFile(io.BytesIO(outer.read(nested))) as vanilla:
-                  slab = json.loads(vanilla.read('data/minecraft/loot_table/blocks/stone_slab.json'))
-                  normal = json.loads(vanilla.read('data/minecraft/loot_table/blocks/white_concrete.json'))
-          print('Target slab schema:', json.dumps(slab))
-          print('Target self-drop schema:', json.dumps(normal))
-          root = Path('src/main/generated/data/moarconcrete/loot_table/blocks')
-          counts = {'slab':0, 'self':0}
-          for path in sorted(root.glob('*.json')):
-              old = json.loads(path.read_text())
-              entry = old['pools'][0]['entries'][0]
-              assert len(old['pools']) == 1 and len(old['pools'][0]['entries']) == 1, path
-              assert entry['name'] == 'moarconcrete:' + path.stem, path
-              is_slab = path.stem.endswith('_slab')
-              if not is_slab:
-                  assert set(entry) <= {'type','name'} and set(old['pools'][0]) <= {'bonus_rolls','entries','rolls','conditions'}, path
-                  assert all(c.get('condition') == 'minecraft:survives_explosion' for c in old['pools'][0].get('conditions', [])), path
-              template = slab if is_slab else normal
-              source = 'stone_slab' if is_slab else 'white_concrete'
-              new = json.loads(json.dumps(template).replace('minecraft:'+source, 'moarconcrete:'+path.stem).replace('minecraft:blocks/'+source, 'moarconcrete:blocks/'+path.stem))
-              counts['slab' if is_slab else 'self'] += 1
-              if mc == '26.3':
-                  path.write_text(json.dumps(new, indent=2))
-          assert counts['slab'] == 32 and counts['self'] > 0, counts
-          print('Audited loot tables:', counts)
+          p=Path('src/main/resources/fabric.mod.json')
+          d=json.loads(p.read_text())
+          d['depends']['minecraft']=os.environ['MC_VERSION']
+          p.write_text(json.dumps(d,indent=2)+'\n')
           PY
+          rm -rf src/main/generated
+          for attempt in 1 2 3; do
+            if JAVA_TOOL_OPTIONS=-Djava.awt.headless=true bash gradlew runDatagen --no-daemon -Pminecraft_version="$MC_VERSION" -Pfabric_version="$API_VERSION"; then exit 0; fi
+            sleep 5
+          done
+          exit 1
       - name: Compile against target Minecraft
         env:
           MC_VERSION: ${{ matrix.minecraft }}
@@ -288,28 +233,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: matrix.minecraft == '26.2' || matrix.minecraft == '26.3'
         with:
-          name: moarconcrete-${{ matrix.minecraft }}-runtime-test
+          name: moarconcrete-${{ matrix.minecraft }}-native-test
           path: build/libs/*.jar
           if-no-files-found: error
-      - name: Test target data generation
-        env:
-          MC_VERSION: ${{ matrix.minecraft }}
-          API_VERSION: ${{ steps.api.outputs.version }}
-        timeout-minutes: 6
-        run: |
-          python3 - <<'PY'
-          import json, os
-          from pathlib import Path
-          p=Path('src/main/resources/fabric.mod.json')
-          d=json.loads(p.read_text())
-          d['depends']['minecraft']=os.environ['MC_VERSION']
-          p.write_text(json.dumps(d,indent=2)+'\n')
-          PY
-          for attempt in 1 2 3; do
-            if JAVA_TOOL_OPTIONS=-Djava.awt.headless=true bash gradlew runDatagen --no-daemon -Pminecraft_version="$MC_VERSION" -Pfabric_version="$API_VERSION"; then exit 0; fi
-            sleep 5
-          done
-          exit 1
       - name: Upload native generated resources for comparison
         uses: actions/upload-artifact@v4
         with:
