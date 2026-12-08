@@ -200,7 +200,7 @@ jobs:
           python3 - <<'PY'
           import subprocess, zipfile
           from pathlib import Path
-          targets = ['net/fabricmc/fabric/api/datagen/v1/provider/FabricTagsProvider.class', 'net/fabricmc/fabric/api/datagen/v1/provider/FabricTagsProvider$BlockTagsProvider.class', 'net/fabricmc/fabric/api/datagen/v1/provider/FabricRecipeProvider.class', 'net/minecraft/data/recipes/RecipeProvider.class']
+          targets = ['net/fabricmc/fabric/api/datagen/v1/provider/FabricTagsProvider.class', 'net/fabricmc/fabric/api/datagen/v1/provider/FabricTagsProvider$BlockTagsProvider.class', 'net/fabricmc/fabric/api/datagen/v1/provider/FabricRecipeProvider.class', 'net/minecraft/data/recipes/RecipeProvider.class', 'net/minecraft/data/tags/TagsProvider.class', 'net/minecraft/tags/TagBuilder.class']
           for root in [Path('.gradle'), Path.home()/'.gradle/caches']:
               for p in root.rglob('*.jar'):
                   if not any(k in p.name for k in ['minecraft','fabric-data-generation-api']):
