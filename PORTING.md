@@ -45,3 +45,7 @@ User reported all 15 checks passed on RC1: launch, create/load world, creative t
 ## RC1 Minecraft 26.2 final client regression — 2026-12-08
 
 User reported all 15 checks passed: launch, create/load world, creative tab and all colours, textures/models, placement/orientation, crafting, stonecutting, recipe unlocks, normal drops, single/double concrete slab drops, single/double brick slab drops, wall/fence connectivity, gates/buttons, save/reload and loading a backup of an existing world. No failures reported. Loader/API versions not supplied; minimum-loader compatibility remains unverified. Shared 26.1.x RC1 client validation and release approval remain pending.
+
+## RC1 shared 26.1.x final client regression — 2026-12-08
+
+User reported all 15 checks passed independently on 26.1, 26.1.1 and 26.1.2 using the shared RC1 candidate: launch, create/load world, creative tab and all colours, textures/models, placement/orientation, crafting, stonecutting, recipe unlocks, normal drops, single/double concrete and brick slab drops, wall/fence connectivity, gates/buttons, save/reload and loading a backup of an existing world. Combined with 26.2 and 26.3, final RC1 client results are 75/75 passes. Three distributable builds are validated by user gameplay testing. Loader/API versions not supplied; minimum-loader validation and final release packaging/approval remain outstanding. No release published.
