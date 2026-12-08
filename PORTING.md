@@ -65,3 +65,13 @@ User tested shared artifact 16203178569 from run 48138723595 on Minecraft 26.3 (
 ### Remaining RC2 client regression (2026-12-08)
 
 User marked all 17 checks passed on each of 26.1, 26.1.1, 26.1.2 (shared artifact 16204220070) and 26.2 (artifact 16203243211), run 48138723595. Notes: fabric-api-0.161.1+26.2; fabric-api-0.155.4-26.1.2 (as reported). Other API and loader versions not specified. Total RC2 client regression: 102/102 passed across six versions. Permanent shared packaging and linguistic review remain outstanding. No publication.
+
+## Final 2.0.0 build
+
+Run 48165885963 (#64) passed shared packaging and native JSON equivalence. Metadata cleanup and translation refinements passed run 48167806006 (#67). Final build commit 6b56263432ad59e972052e5ad47e99d769ffe940 passed all seven jobs in run 48168779432 (#69). Intended distribution artifacts (ZIP archive IDs and SHA-256 archive digests):
+
+- 26.1.x: 16220334877 — c1c4ea20ab36721269c864ac870c99756efae7fcd5bcad1f7bb1d711dee849ba
+- 26.2: 16221547585 — 8fb90dc9eb772b483add05ec1729652246c5d4ad26182343ca0f7907b723d30e
+- 26.3/26.4: 16220957118 — 56a5793ce6c8dea053c09c59851930cec271000ce59e49e50dffc69a9b31148a
+
+Separate 26.3 and 26.4 artifacts are validation intermediates, not intended for distribution. Archive digests are not inner JAR checksums. RC2 client regression was 102/102; final binaries passed CI but have not been manually client-tested. Native-speaker review and minimum loader testing remain unverified. Await final client smoke tests and explicit publication approval. No releases published.
