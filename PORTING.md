@@ -28,3 +28,12 @@ Run 47943620253 passed all five version jobs. Runtime-only builds for 26.2 and 2
 ## 26.3 slab loot regression
 
 User found both double slab types dropped only one item. Official 26.3 vanilla loot tables use modifier/type/condition/match_block/state rather than the previous functions/function/conditions/block_state_property/properties format. Commit e3e9173 adapts all 32 slab tables during CI. All five jobs passed in run 47944330785. User tested artifact 16116092626: single and double concrete slabs and concrete brick slabs all dropped the correct quantities (4/4). All ten original gameplay categories now have passing results across the two candidate builds; full regression of the final release remains pending. Audit other loot tables and 26.2 compatibility before release.
+
+
+## Native datagen and RC1 — 2026-12-08
+
+Historical runtime-only workarounds above have been superseded. Permanent registry lookups and raw tag builders are shared across all targets. Gradle generates a 26.3 recipe provider signature adapter from the shared recipe definitions and selects Loader 0.19.3 for the default 26.3 configuration. Native datagen succeeds on all five versions (run 47958186780). Clean native builds without JSON transformations passed run 47958819739 after a Maven Central HTTP 429 retry. Automated resource completeness, packaged JSON, slab definitions, recipe advancements and dedicated server tests passed all matrix targets in run 47959849899.
+
+RC1 packaging run 47960450651 produced artifacts 16123552682 (26.1.x), 16123636595 (26.2), 16124260076 (26.3). Separate 26.1.2 validation hit HTTP 429 and was requested to rerun. The final shared 26.1.x artifact must be tested on all three patch versions; separate matrix builds are not proof of binary compatibility. Final client regression, existing-world compatibility and minimum-loader validation remain pending. The 26.2 FreeType dependency workaround remains in CI. No release has been published.
+
+Final client checklist: launch, create/load world, creative tab and all 16 colours, textures/models, placement/orientation, crafting, stonecutting, recipe unlocks, normal block drops, both single/double slab types, wall/fence connections, gate/button operation, save/reload. Test a backup of an existing world, never the only copy. Record Minecraft, Loader, Fabric API and artifact ID with results.
