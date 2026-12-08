@@ -145,26 +145,56 @@ jobs:
             if [ "$attempt" -lt 3 ]; then sleep $((attempt * 30)); fi
           done
           exit 1
-      - name: Verify JSON resources embedded in candidate JAR
-        if: matrix.minecraft == '26.2' || matrix.minecraft == '26.3'
+      - name: Audit generated resources and packaged candidate
+        env:
+          MC_VERSION: ${{ matrix.minecraft }}
         run: |
           python3 - <<'PY'
-          import json, zipfile
+          import json, zipfile, os, subprocess
           from pathlib import Path
+          root = Path('src/main/generated')
+          baseline = set(subprocess.check_output(['git','ls-files','src/main/generated'], text=True).splitlines())
+          expected = {p for p in baseline if p.endswith('.json')}
+          actual = {str(p) for p in root.rglob('*.json')}
+          missing = expected - actual
+          assert not missing, f'Missing baseline resources: {sorted(missing)[:30]}'
           jars = [p for p in Path('build/libs').glob('*.jar') if not p.name.endswith('-sources.jar')]
-          if len(jars) != 1:
-              raise SystemExit(f'Expected exactly one runtime JAR, found: {jars}')
+          assert len(jars) == 1, jars
           with zipfile.ZipFile(jars[0]) as z:
-              names = [n for n in z.namelist() if n.endswith('.json') and n.startswith(('data/', 'assets/'))]
+              names = set(z.namelist())
+              for path in actual:
+                  name = str(Path(path).relative_to(root))
+                  assert name in names, name
+                  assert json.loads(z.read(name)) == json.loads(Path(path).read_text()), name
               for name in names:
-                  try:
-                      json.loads(z.read(name).decode('utf-8'))
-                  except Exception as e:
-                      raise SystemExit(f'Invalid packaged JSON {name}: {e}')
-          print(f'Validated {len(names)} packaged JSON resources in {jars[0]}')
+                  if name.endswith('.json') and name.startswith(('data/', 'assets/')):
+                      json.loads(z.read(name))
+              metadata = json.loads(z.read('fabric.mod.json'))
+              assert metadata['depends']['minecraft'] == os.environ['MC_VERSION'], metadata
+              loot = root / 'data/moarconcrete/loot_table/blocks'
+              slabs = list(loot.glob('*_slab.json'))
+              assert len(slabs) == 32, len(slabs)
+              for path in loot.glob('*.json'):
+                  data = json.loads(path.read_text())
+                  entry = data['pools'][0]['entries'][0]
+                  assert entry['name'] == 'moarconcrete:' + path.stem, path
+                  if path in slabs:
+                      encoded = json.dumps(data)
+                      assert '"double"' in encoded and 'minecraft:set_count' in encoded, path
+                      assert '"count": 2' in encoded, path
+              advancements = list((root / 'data/moarconcrete/advancement/recipes').rglob('*.json'))
+              assert len(advancements) >= 100, len(advancements)
+              for path in advancements:
+                  data = json.loads(path.read_text())
+                  criteria = data['criteria']
+                  assert 'has_the_recipe' in criteria and len(criteria) > 1, path
+                  assert set(c for group in data['requirements'] for c in group) == set(criteria), path
+                  conditions = criteria['has_the_recipe']['conditions']
+                  key = 'recipes' if os.environ['MC_VERSION'] == '26.3' else 'recipe'
+                  assert key in conditions, path
+              print(f'Audited {len(actual)} generated resources, {len(slabs)} slab tables and {len(advancements)} recipe advancements')
           PY
       - name: Smoke test packaged mod in dedicated server
-        if: matrix.minecraft == '26.2' || matrix.minecraft == '26.3'
         timeout-minutes: 7
         env:
           MC_VERSION: ${{ matrix.minecraft }}
