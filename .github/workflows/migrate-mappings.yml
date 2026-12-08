@@ -20,16 +20,35 @@ jobs:
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v4
       - name: Compile permanent source
-        run: bash gradlew build --no-daemon -Pmod_version=2.0.0-rc.1+mc26.1
+        run: bash gradlew build --no-daemon -Pmod_version=2.0.0-rc.2+mc26.1
       - name: Generate resources
         run: bash gradlew runDatagen --no-daemon
       - name: Rebuild
-        run: bash gradlew build --no-daemon -Pmod_version=2.0.0-rc.1+mc26.1
+        run: bash gradlew build --no-daemon -Pmod_version=2.0.0-rc.2+mc26.1
+      - name: Audit packaged translations
+        run: |
+          python3 - <<'PY'
+          import json, zipfile
+          from pathlib import Path
+          vocabulary = json.loads(Path('localization/vocabulary.json').read_text())
+          root = 'assets/moarconcrete/lang/'
+          jar = next(p for p in Path('build/libs').glob('*.jar') if not p.name.endswith('-sources.jar'))
+          with zipfile.ZipFile(jar) as z:
+              english = json.loads(z.read(root + 'en_us.json'))
+              assert len(english) == 145
+              expected = {root + locale + '.json' for locale in ['en_us', *vocabulary]}
+              assert expected == {n for n in z.namelist() if n.startswith(root) and n.endswith('.json')}
+              for locale in vocabulary:
+                  entries = json.loads(z.read(root + locale + '.json'))
+                  assert entries.keys() == english.keys(), locale
+                  assert all(isinstance(v, str) and v.strip() and '@' not in v for v in entries.values()), locale
+              print(f'Validated {len(vocabulary)} locales and {len(vocabulary)*len(english)} translated entries')
+          PY
       - name: Verify generated resources are committed
         run: git diff --exit-code -- src/main/generated
       - uses: actions/upload-artifact@v4
         with:
-          name: moarconcrete-2.0.0-rc.1-mc26.1.x
+          name: moarconcrete-2.0.0-rc.2-mc26.1.x
           path: |
             build/libs/*.jar
             !build/libs/*-sources.jar
@@ -49,21 +68,10 @@ jobs:
           distribution: temurin
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v4
-      - name: Select current stable Loom for 26.4 probe
+      - name: Select validated Loom for 26.4
         if: matrix.minecraft == '26.4'
         run: |
-          python3 - <<'PY'
-          import re, urllib.request, xml.etree.ElementTree as ET
-          from pathlib import Path
-          root = ET.fromstring(urllib.request.urlopen('https://maven.fabricmc.net/net/fabricmc/fabric-loom/maven-metadata.xml', timeout=60).read())
-          versions = [v.text for v in root.findall('./versioning/versions/version') if re.fullmatch(r'\d+\.\d+\.\d+', v.text)]
-          version = max(versions, key=lambda v: tuple(map(int, v.split('.'))))
-          p = Path('build.gradle')
-          s = p.read_text()
-          s = s.replace("id 'net.fabricmc.fabric-loom' version '1.15-SNAPSHOT'", "id 'net.fabricmc.fabric-loom' version '" + version + "'")
-          p.write_text(s)
-          print('Testing Loom ' + version)
-          PY
+          sed -i "s/version '1.15-SNAPSHOT'/version '1.19.7'/" build.gradle
       - name: Select Gradle for 26.4 probe
         if: matrix.minecraft == '26.4'
         run: |
@@ -166,7 +174,7 @@ jobs:
           API_VERSION: ${{ steps.api.outputs.version }}
         run: |
           for attempt in 1 2 3; do
-            if bash gradlew build --no-daemon -Pmod_version="2.0.0-rc.1+mc$MC_VERSION" -Pminecraft_version="$MC_VERSION" -Pfabric_version="$API_VERSION" --stacktrace; then exit 0; fi
+            if bash gradlew build --no-daemon -Pmod_version="2.0.0-rc.2+mc$MC_VERSION" -Pminecraft_version="$MC_VERSION" -Pfabric_version="$API_VERSION" --stacktrace; then exit 0; fi
             if [ "$attempt" -lt 3 ]; then sleep $((attempt * 30)); fi
           done
           exit 1
@@ -218,6 +226,25 @@ jobs:
                   key = 'recipes' if os.environ['MC_VERSION'] in ('26.3', '26.4') else 'recipe'
                   assert key in conditions, path
               print(f'Audited {len(actual)} generated resources, {len(slabs)} slab tables and {len(advancements)} recipe advancements')
+          PY
+      - name: Audit packaged translations
+        run: |
+          python3 - <<'PY'
+          import json, zipfile
+          from pathlib import Path
+          vocabulary = json.loads(Path('localization/vocabulary.json').read_text())
+          root = 'assets/moarconcrete/lang/'
+          jar = next(p for p in Path('build/libs').glob('*.jar') if not p.name.endswith('-sources.jar'))
+          with zipfile.ZipFile(jar) as z:
+              english = json.loads(z.read(root + 'en_us.json'))
+              assert len(english) == 145
+              expected = {root + locale + '.json' for locale in ['en_us', *vocabulary]}
+              assert expected == {n for n in z.namelist() if n.startswith(root) and n.endswith('.json')}
+              for locale in vocabulary:
+                  entries = json.loads(z.read(root + locale + '.json'))
+                  assert entries.keys() == english.keys(), locale
+                  assert all(isinstance(v, str) and v.strip() and '@' not in v for v in entries.values()), locale
+              print(f'Validated {len(vocabulary)} locales and {len(vocabulary)*len(english)} translated entries')
           PY
       - name: Smoke test packaged mod in dedicated server
         timeout-minutes: 7
@@ -288,7 +315,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: matrix.minecraft == '26.2' || matrix.minecraft == '26.3' || matrix.minecraft == '26.4'
         with:
-          name: moarconcrete-2.0.0-rc.1-mc${{ matrix.minecraft }}
+          name: moarconcrete-2.0.0-rc.2-mc${{ matrix.minecraft }}
           path: |
             build/libs/*.jar
             !build/libs/*-sources.jar
