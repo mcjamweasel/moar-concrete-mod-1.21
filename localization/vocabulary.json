@@ -11,7 +11,7 @@
   ],
   "fr_fr": [
     "blanc|gris clair|gris|noir|marron|rouge|orange|jaune|vert clair|vert|cyan|bleu clair|bleu|violet|magenta|rose",
-    "Escalier en béton @|Dalle en béton @|Muret en béton @|Barrière en béton @|Portillon en béton @|Bouton en béton @|Briques de béton @|Dalle en briques de béton @|Panneau en béton @",
+    "Escalier en béton @|Dalle en béton @|Muret en béton @|Barrière en béton @|Portillon en béton @|Bouton en béton @|Briques en béton @|Dalle en briques de béton @|Panneau en béton @",
     "Blocs Moar Concrete"
   ],
   "es_es": [
@@ -41,12 +41,12 @@
   ],
   "ru_ru": [
     "белого|светло-серого|серого|чёрного|коричневого|красного|оранжевого|жёлтого|лаймового|зелёного|бирюзового|голубого|синего|фиолетового|пурпурного|розового",
-    "Ступеньки из @ бетона|Плита из @ бетона|Ограда из @ бетона|Забор из @ бетона|Калитка из @ бетона|Кнопка из @ бетона|Кирпичи из @ бетона|Плита из кирпичей из @ бетона|Панель из @ бетона",
+    "Ступеньки из @ бетона|Плита из @ бетона|Ограда из @ бетона|Забор из @ бетона|Калитка из @ бетона|Кнопка из @ бетона|Кирпичи из @ бетона|Плита из @ бетонного кирпича|Панель из @ бетона",
     "Блоки Moar Concrete"
   ],
   "uk_ua": [
     "білого|світло-сірого|сірого|чорного|коричневого|червоного|помаранчевого|жовтого|лаймового|зеленого|бірюзового|блакитного|синього|фіолетового|пурпурового|рожевого",
-    "Сходи з @ бетону|Плита з @ бетону|Мур з @ бетону|Паркан з @ бетону|Хвіртка з @ бетону|Кнопка з @ бетону|Цегла з @ бетону|Плита з цегли з @ бетону|Панель з @ бетону",
+    "Сходи з @ бетону|Плита з @ бетону|Мур з @ бетону|Паркан з @ бетону|Хвіртка з @ бетону|Кнопка з @ бетону|Цегла з @ бетону|Плита з @ бетонної цегли|Панель з @ бетону",
     "Блоки Moar Concrete"
   ],
   "zh_cn": [
@@ -71,7 +71,7 @@
   ],
   "nl_nl": [
     "Witte|Lichtgrijze|Grijze|Zwarte|Bruine|Rode|Oranje|Gele|Lichtgroene|Groene|Cyaan|Lichtblauwe|Blauwe|Paarse|Magenta|Roze",
-    "@ betonnen trap|@ betonnen plaat|@ betonnen muur|@ betonnen hek|@ betonnen hekpoort|@ betonnen knop|@ betonstenen|@ betonstenen plaat|@ betonnen paneel",
+    "@ betonnen trap|@ betonnen plaat|@ betonnen muur|@ betonnen hek|@ betonnen hekpoort|@ betonnen knop|@ betonstenen|@ plaat van betonstenen|@ betonnen paneel",
     "Moar Concrete-blokken"
   ],
   "tr_tr": [
