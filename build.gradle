@@ -28,7 +28,7 @@ dependencies {
 	// To change the versions see the gradle.properties file
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	// Fabric API for 26.3 requires Loader 0.19.3 or newer.
-	def targetLoader = project.minecraft_version.toString() == '26.3' && project.loader_version.toString() == '0.18.5' ? '0.19.3' : project.loader_version
+	def targetLoader = project.minecraft_version.toString() in ['26.3', '26.4'] && project.loader_version.toString() == '0.18.5' ? '0.19.3' : project.loader_version
 	implementation "net.fabricmc:fabric-loader:${targetLoader}"
 
 	// Fabric API. This is technically optional, but you probably want it anyway.
@@ -81,9 +81,9 @@ publishing {
 		// retrieving dependencies.
 	}
 }
- // Minecraft 26.3 changes only the recipe provider factory and constructor.
+ // Minecraft 26.3 and 26.4 use the changed the recipe provider factory and constructor.
  // Generate the target-specific provider from the shared source without editing it.
-if (project.minecraft_version.toString() == '26.3') {
+if (project.minecraft_version.toString() in ['26.3', '26.4']) {
     def recipePath = 'net/mcjamweasel/moarconcrete/datagen/ModRecipeProvider.java'
     def recipeSource = layout.projectDirectory.file("src/main/java/${recipePath}")
     def generatedRecipe = layout.buildDirectory.dir('generated/recipe-provider')
