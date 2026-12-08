@@ -75,3 +75,7 @@ Run 48165885963 (#64) passed shared packaging and native JSON equivalence. Metad
 - 26.3/26.4: 16220957118 — 56a5793ce6c8dea053c09c59851930cec271000ce59e49e50dffc69a9b31148a
 
 Separate 26.3 and 26.4 artifacts are validation intermediates, not intended for distribution. Archive digests are not inner JAR checksums. RC2 client regression was 102/102; final binaries passed CI but have not been manually client-tested. Native-speaker review and minimum loader testing remain unverified. Await final client smoke tests and explicit publication approval. No releases published.
+
+### Final client smoke tests (2026-12-08)
+
+User reports PASS for all four final 2.0.0 smoke test targets: 26.1.x, 26.2, 26.3 and 26.4, using the intended distribution artifacts from run 48168779432. Final client smoke tests 4/4; RC2 regression 102/102; final CI 7/7. Ready for explicit release approval. Native-speaker proofreading and minimum loader testing remain unverified. Original and backup branches untouched; no publication authorized or performed.
