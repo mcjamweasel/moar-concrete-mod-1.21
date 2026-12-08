@@ -1,0 +1,82 @@
+{
+  "en_gb": [
+    "White|Light Grey|Grey|Black|Brown|Red|Orange|Yellow|Lime|Green|Cyan|Light Blue|Blue|Purple|Magenta|Pink",
+    "@ Concrete Stairs|@ Concrete Slab|@ Concrete Wall|@ Concrete Fence|@ Concrete Fence Gate|@ Concrete Button|@ Concrete Bricks|@ Concrete Brick Slab|@ Concrete Panel",
+    "Moar Concrete Blocks"
+  ],
+  "de_de": [
+    "weiß|hellgrau|grau|schwarz|braun|rot|orange|gelb|hellgrün|grün|türkis|hellblau|blau|violett|magenta|rosa",
+    "Betontreppe (@)|Betonstufe (@)|Betonmauer (@)|Betonzaun (@)|Betonzauntor (@)|Betonknopf (@)|Betonziegel (@)|Betonziegelstufe (@)|Betonplatte (@)",
+    "Moar Concrete – Blöcke"
+  ],
+  "fr_fr": [
+    "blanc|gris clair|gris|noir|marron|rouge|orange|jaune|vert clair|vert|cyan|bleu clair|bleu|violet|magenta|rose",
+    "Escalier en béton @|Dalle en béton @|Muret en béton @|Barrière en béton @|Portillon en béton @|Bouton en béton @|Briques de béton @|Dalle en briques de béton @|Panneau en béton @",
+    "Blocs Moar Concrete"
+  ],
+  "es_es": [
+    "blanco|gris claro|gris|negro|marrón|rojo|naranja|amarillo|verde lima|verde|cian|azul claro|azul|morado|magenta|rosa",
+    "Escaleras de hormigón @|Losa de hormigón @|Muro de hormigón @|Valla de hormigón @|Puerta de valla de hormigón @|Botón de hormigón @|Ladrillos de hormigón @|Losa de ladrillos de hormigón @|Panel de hormigón @",
+    "Bloques de Moar Concrete"
+  ],
+  "it_it": [
+    "bianco|grigio chiaro|grigio|nero|marrone|rosso|arancione|giallo|lime|verde|ciano|azzurro|blu|viola|magenta|rosa",
+    "Scale di calcestruzzo @|Lastra di calcestruzzo @|Muretto di calcestruzzo @|Staccionata di calcestruzzo @|Cancelletto di calcestruzzo @|Pulsante di calcestruzzo @|Mattoni di calcestruzzo @|Lastra di mattoni di calcestruzzo @|Pannello di calcestruzzo @",
+    "Blocchi Moar Concrete"
+  ],
+  "pt_br": [
+    "branco|cinza-claro|cinza|preto|marrom|vermelho|laranja|amarelo|verde-limão|verde|ciano|azul-claro|azul|roxo|magenta|rosa",
+    "Escadas de concreto @|Laje de concreto @|Muro de concreto @|Cerca de concreto @|Portão de concreto @|Botão de concreto @|Tijolos de concreto @|Laje de tijolos de concreto @|Painel de concreto @",
+    "Blocos Moar Concrete"
+  ],
+  "pt_pt": [
+    "branco|cinzento-claro|cinzento|preto|castanho|vermelho|laranja|amarelo|verde-lima|verde|ciano|azul-claro|azul|roxo|magenta|rosa",
+    "Escadas de betão @|Laje de betão @|Muro de betão @|Vedação de betão @|Portão de vedação de betão @|Botão de betão @|Tijolos de betão @|Laje de tijolos de betão @|Painel de betão @",
+    "Blocos Moar Concrete"
+  ],
+  "pl_pl": [
+    "białego|jasnoszarego|szarego|czarnego|brązowego|czerwonego|pomarańczowego|żółtego|jasnozielonego|zielonego|błękitnego|jasnoniebieskiego|niebieskiego|fioletowego|purpurowego|różowego",
+    "Schody z @ betonu|Płyta z @ betonu|Murek z @ betonu|Płot z @ betonu|Furtka z @ betonu|Przycisk z @ betonu|Cegły z @ betonu|Płyta z cegieł z @ betonu|Panel z @ betonu",
+    "Bloki Moar Concrete"
+  ],
+  "ru_ru": [
+    "белого|светло-серого|серого|чёрного|коричневого|красного|оранжевого|жёлтого|лаймового|зелёного|бирюзового|голубого|синего|фиолетового|пурпурного|розового",
+    "Ступеньки из @ бетона|Плита из @ бетона|Ограда из @ бетона|Забор из @ бетона|Калитка из @ бетона|Кнопка из @ бетона|Кирпичи из @ бетона|Плита из кирпичей из @ бетона|Панель из @ бетона",
+    "Блоки Moar Concrete"
+  ],
+  "uk_ua": [
+    "білого|світло-сірого|сірого|чорного|коричневого|червоного|помаранчевого|жовтого|лаймового|зеленого|бірюзового|блакитного|синього|фіолетового|пурпурового|рожевого",
+    "Сходи з @ бетону|Плита з @ бетону|Мур з @ бетону|Паркан з @ бетону|Хвіртка з @ бетону|Кнопка з @ бетону|Цегла з @ бетону|Плита з цегли з @ бетону|Панель з @ бетону",
+    "Блоки Moar Concrete"
+  ],
+  "zh_cn": [
+    "白色|淡灰色|灰色|黑色|棕色|红色|橙色|黄色|黄绿色|绿色|青色|淡蓝色|蓝色|紫色|品红色|粉红色",
+    "@混凝土楼梯|@混凝土台阶|@混凝土墙|@混凝土栅栏|@混凝土栅栏门|@混凝土按钮|@混凝土砖|@混凝土砖台阶|@混凝土板",
+    "Moar Concrete 方块"
+  ],
+  "zh_tw": [
+    "白色|淺灰色|灰色|黑色|棕色|紅色|橙色|黃色|淺綠色|綠色|青色|淺藍色|藍色|紫色|洋紅色|粉紅色",
+    "@混凝土階梯|@混凝土半磚|@混凝土牆|@混凝土柵欄|@混凝土柵欄門|@混凝土按鈕|@混凝土磚|@混凝土磚半磚|@混凝土板",
+    "Moar Concrete 方塊"
+  ],
+  "ja_jp": [
+    "白色|薄灰色|灰色|黒色|茶色|赤色|橙色|黄色|黄緑色|緑色|青緑色|空色|青色|紫色|赤紫色|桃色",
+    "@のコンクリートの階段|@のコンクリートのハーフブロック|@のコンクリートの塀|@のコンクリートのフェンス|@のコンクリートのフェンスゲート|@のコンクリートのボタン|@のコンクリートレンガ|@のコンクリートレンガのハーフブロック|@のコンクリートパネル",
+    "Moar Concrete ブロック"
+  ],
+  "ko_kr": [
+    "하얀색|회백색|회색|검은색|갈색|빨간색|주황색|노란색|연두색|초록색|청록색|하늘색|파란색|보라색|자홍색|분홍색",
+    "@ 콘크리트 계단|@ 콘크리트 반 블록|@ 콘크리트 담장|@ 콘크리트 울타리|@ 콘크리트 울타리 문|@ 콘크리트 버튼|@ 콘크리트 벽돌|@ 콘크리트 벽돌 반 블록|@ 콘크리트 패널",
+    "Moar Concrete 블록"
+  ],
+  "nl_nl": [
+    "Witte|Lichtgrijze|Grijze|Zwarte|Bruine|Rode|Oranje|Gele|Lichtgroene|Groene|Cyaan|Lichtblauwe|Blauwe|Paarse|Magenta|Roze",
+    "@ betonnen trap|@ betonnen plaat|@ betonnen muur|@ betonnen hek|@ betonnen hekpoort|@ betonnen knop|@ betonstenen|@ betonstenen plaat|@ betonnen paneel",
+    "Moar Concrete-blokken"
+  ],
+  "tr_tr": [
+    "Beyaz|Açık Gri|Gri|Siyah|Kahverengi|Kırmızı|Turuncu|Sarı|Açık Yeşil|Yeşil|Camgöbeği|Açık Mavi|Mavi|Mor|Eflatun|Pembe",
+    "@ Beton Merdiven|@ Beton Basamak|@ Beton Duvar|@ Beton Çit|@ Beton Çit Kapısı|@ Beton Düğme|@ Beton Tuğlalar|@ Beton Tuğla Basamak|@ Beton Panel",
+    "Moar Concrete Blokları"
+  ]
+}
