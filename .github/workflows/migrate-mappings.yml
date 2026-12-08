@@ -326,3 +326,109 @@ jobs:
           name: native-datagen-${{ matrix.minecraft }}
           path: src/main/generated/
           if-no-files-found: error
+  shared-binary-probe:
+    needs: compatibility
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: actions/download-artifact@v4
+        with:
+          name: moarconcrete-2.0.0-rc.2-mc26.3
+          path: build/libs
+      - name: Resolve 26.4 Fabric API
+        id: api
+        run: |
+          python3 - <<'PY'
+          import os, urllib.request, xml.etree.ElementTree as ET
+          root=ET.fromstring(urllib.request.urlopen('https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/maven-metadata.xml',timeout=60).read())
+          versions=[v.text for v in root.findall('./versioning/versions/version') if v.text.endswith('+26.4')]
+          assert versions
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              f.write('version='+versions[-1]+'\n')
+          PY
+      - name: Extend candidate metadata only
+        run: |
+          python3 - <<'PY'
+          import json, zipfile
+          from pathlib import Path
+          jar = next(Path('build/libs').glob('*.jar'))
+          temp = jar.with_suffix('.tmp')
+          with zipfile.ZipFile(jar) as src, zipfile.ZipFile(temp,'w') as dst:
+              for entry in src.infolist():
+                  data=src.read(entry)
+                  if entry.filename=='fabric.mod.json':
+                      metadata=json.loads(data)
+                      metadata['depends']['minecraft']=['26.3','26.4']
+                      data=json.dumps(metadata).encode()
+                  dst.writestr(entry,data)
+          temp.replace(jar)
+          PY
+      - name: Smoke test shared 26.3 binary on 26.4
+        timeout-minutes: 7
+        env:
+          MC_VERSION: '26.4'
+          API_VERSION: ${{ steps.api.outputs.version }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, shutil, subprocess, threading, queue, time
+          from pathlib import Path
+          mc, api = os.environ['MC_VERSION'], os.environ['API_VERSION']
+          root = Path('shared-server-smoke')
+          mods = root / 'mods'
+          mods.mkdir(parents=True, exist_ok=True)
+          jar = next(p for p in Path('build/libs').glob('*.jar') if not p.name.endswith('-sources.jar'))
+          shutil.copy2(jar, mods)
+          def fetch(url, path):
+              with urllib.request.urlopen(url, timeout=90) as r:
+                  path.write_bytes(r.read())
+          def metadata(path):
+              with urllib.request.urlopen('https://meta.fabricmc.net/v2/versions/' + path, timeout=30) as r:
+                  return json.load(r)
+          loader = next(v['loader']['version'] for v in metadata('loader/' + mc) if v['loader']['stable'])
+          installer = next(v['version'] for v in metadata('installer') if v['stable'])
+          fetch(f'https://meta.fabricmc.net/v2/versions/loader/{mc}/{loader}/{installer}/server/jar', root / 'server.jar')
+          fetch(f'https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/{api}/fabric-api-{api}.jar', mods / 'fabric-api.jar')
+          (root / 'eula.txt').write_text('eula=true\n')
+          (root / 'server.properties').write_text('server-ip=127.0.0.1\nview-distance=2\nsimulation-distance=2\n')
+          p = subprocess.Popen(['java','-Xmx2G','-jar','server.jar','nogui'], cwd=root, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+          lines = queue.Queue()
+          def read():
+              for line in p.stdout:
+                  lines.put(line)
+              lines.put(None)
+          threading.Thread(target=read, daemon=True).start()
+          ready, errors = False, []
+          deadline = time.monotonic() + 300
+          try:
+              while time.monotonic() < deadline:
+                  try:
+                      line = lines.get(timeout=1)
+                  except queue.Empty:
+                      continue
+                  if line is None:
+                      break
+                  print(line, end='', flush=True)
+                  if 'Registry loading errors' in line or ('moarconcrete' in line.lower() and ('/ERROR]' in line or 'Failed to parse' in line)):
+                      errors.append(line)
+                  if 'Done (' in line and not ready:
+                      ready = True
+                      p.stdin.write('stop\n')
+                      p.stdin.flush()
+              exit_code = p.wait(timeout=20)
+              if not ready or errors or exit_code != 0:
+                  raise SystemExit(f'Smoke test failed: ready={ready}, errors={len(errors)}, exit={p.poll()}')
+              print('Dedicated server loaded world and stopped successfully')
+          finally:
+              if p.poll() is None:
+                  p.kill()
+                  p.wait()
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shared-26.3-26.4-experimental
+          path: build/libs/*.jar
+          if-no-files-found: error
