@@ -49,6 +49,25 @@ jobs:
           distribution: temurin
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v4
+      - name: Select current stable Loom for 26.4 probe
+        if: matrix.minecraft == '26.4'
+        run: |
+          python3 - <<'PY'
+          import re, urllib.request, xml.etree.ElementTree as ET
+          from pathlib import Path
+          root = ET.fromstring(urllib.request.urlopen('https://maven.fabricmc.net/net/fabricmc/fabric-loom/maven-metadata.xml', timeout=60).read())
+          versions = [v.text for v in root.findall('./versioning/versions/version') if re.fullmatch(r'\d+\.\d+\.\d+', v.text)]
+          version = max(versions, key=lambda v: tuple(map(int, v.split('.'))))
+          p = Path('build.gradle')
+          s = p.read_text()
+          s = s.replace("id 'net.fabricmc.fabric-loom' version '1.15-SNAPSHOT'", "id 'net.fabricmc.fabric-loom' version '" + version + "'")
+          p.write_text(s)
+          print('Testing Loom ' + version)
+          PY
+      - name: Select Gradle for 26.4 probe
+        if: matrix.minecraft == '26.4'
+        run: |
+          sed -i -E 's/gradle-[0-9.]+-bin.zip/gradle-9.8.1-bin.zip/' gradle/wrapper/gradle-wrapper.properties
       - name: Resolve matching Fabric API
         id: api
         env:
