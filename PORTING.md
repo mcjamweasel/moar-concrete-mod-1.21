@@ -57,3 +57,7 @@ Run 48130823081 (#57), commit 4e3dc81844e9f453d381b0b273470237ec516cf7, passed a
 ## RC2 and shared binary probe
 
 Run 48137793716 (#59) passed all six jobs including packaged locale audits (17 locales, 145 keys each). Run 48138723595 (#60) passed all seven jobs including a 26.3 compiled JAR with Minecraft metadata extended to 26.4, on a 26.4 dedicated server. This is a server smoke test only; client gameplay and shared resource equivalence remain unverified. The probe artifact is experimental, not a published release. Linguistic review remains outstanding.
+
+### Shared RC2 client validation (2026-12-08)
+
+User tested shared artifact 16203178569 from run 48138723595 on Minecraft 26.3 (Fabric API 0.168.0+26.3) and 26.4 (Fabric API 0.169.2+26.4). Both passed all 17 checks: launch, world creation/loading, creative tab/all colours, textures/models, placement/orientation, crafting, stonecutting, recipe unlocks, normal drops, both concrete slab drop cases, both brick slab drop cases, wall/fence connectivity, gates/buttons, save/reload, existing backup world, en_gb Grey names and another supported locale. 34/34 passed. Loader versions not reported. Proceed with three candidate binaries; remaining RC2 regression on 26.1.x and 26.2, linguistic review and permanent shared packaging. No publication.
