@@ -8,8 +8,8 @@
     "McJamweasel"
   ],
   "contact": {
-    "homepage": "https://fabricmc.net/",
-    "sources": "https://github.com/FabricMC/fabric-example-mod"
+    "sources": "https://github.com/mcjamweasel/moar-concrete-mod-1.21",
+    "issues": "https://github.com/mcjamweasel/moar-concrete-mod-1.21/issues"
   },
   "license": "MIT",
   "icon": "assets/moarconcrete/icon.png",
@@ -34,8 +34,5 @@
     ],
     "java": ">=25",
     "fabric-api": "*"
-  },
-  "suggests": {
-    "another-mod": "*"
   }
 }
