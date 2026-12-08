@@ -134,7 +134,7 @@ jobs:
           d=json.loads(p.read_text())
           d['depends']['minecraft']=os.environ['MC_VERSION']
           if os.environ['MC_VERSION'] in ('26.3', '26.4'):
-              d['depends']['fabricloader']='>=0.19.3'
+              d['depends']['fabricloader']='>=0.20.0' if os.environ['MC_VERSION'] == '26.4' else '>=0.19.3'
           p.write_text(json.dumps(d,indent=2)+'\n')
           PY
 
@@ -151,7 +151,7 @@ jobs:
           d=json.loads(p.read_text())
           d['depends']['minecraft']=os.environ['MC_VERSION']
           if os.environ['MC_VERSION'] in ('26.3', '26.4'):
-              d['depends']['fabricloader']='>=0.19.3'
+              d['depends']['fabricloader']='>=0.20.0' if os.environ['MC_VERSION'] == '26.4' else '>=0.19.3'
           p.write_text(json.dumps(d,indent=2)+'\n')
           PY
           rm -rf src/main/generated
