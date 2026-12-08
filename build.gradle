@@ -27,7 +27,9 @@ fabricApi {
 dependencies {
 	// To change the versions see the gradle.properties file
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	// Fabric API for 26.3 requires Loader 0.19.3 or newer.
+	def targetLoader = project.minecraft_version.toString() == '26.3' && project.loader_version.toString() == '0.18.5' ? '0.19.3' : project.loader_version
+	implementation "net.fabricmc:fabric-loader:${targetLoader}"
 
 	// Fabric API. This is technically optional, but you probably want it anyway.
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
