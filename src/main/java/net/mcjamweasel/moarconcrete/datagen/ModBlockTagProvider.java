@@ -21,33 +21,33 @@ public class ModBlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
             //For each Block in the group
             for (ModBlockGroups.MCBlock block : group) {
                 //Add pickaxe & stone tool tags
-                valueLookupBuilder(BlockTags.MINEABLE_WITH_PICKAXE).add(block.customBlock());
-                valueLookupBuilder(BlockTags.NEEDS_STONE_TOOL).add(block.customBlock());
+                getOrCreateRawBuilder(BlockTags.MINEABLE_WITH_PICKAXE).addElement(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block.customBlock()));
+                getOrCreateRawBuilder(BlockTags.NEEDS_STONE_TOOL).addElement(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block.customBlock()));
             }
         }
 
 
     //Add Wall tags to each Block in the group
         for (ModBlockGroups.MCBlock block : ModBlockGroups.MC_WALL){
-            valueLookupBuilder(BlockTags.WALLS).add(block.customBlock());
+            getOrCreateRawBuilder(BlockTags.WALLS).addElement(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block.customBlock()));
         }
 
 
     //Add Fence tags to each Block in the group
         for (ModBlockGroups.MCBlock block : ModBlockGroups.MC_FENCE){
-            valueLookupBuilder(BlockTags.FENCES).add(block.customBlock());
+            getOrCreateRawBuilder(BlockTags.FENCES).addElement(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block.customBlock()));
         }
 
 
     //Add Gate tags to each Block in the group
         for (ModBlockGroups.MCBlock block : ModBlockGroups.MC_GATE){
-            valueLookupBuilder(BlockTags.FENCE_GATES).add(block.customBlock());
+            getOrCreateRawBuilder(BlockTags.FENCE_GATES).addElement(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block.customBlock()));
         }
 
 
     //Add Button tags to each Block in the group
         for (ModBlockGroups.MCBlock block : ModBlockGroups.MC_BUTTON){
-            valueLookupBuilder(BlockTags.BUTTONS).add(block.customBlock());
+            getOrCreateRawBuilder(BlockTags.BUTTONS).addElement(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block.customBlock()));
         }
 
     }
