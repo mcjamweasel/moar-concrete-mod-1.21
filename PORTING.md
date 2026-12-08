@@ -49,3 +49,7 @@ User reported all 15 checks passed: launch, create/load world, creative tab and 
 ## RC1 shared 26.1.x final client regression — 2026-12-08
 
 User reported all 15 checks passed independently on 26.1, 26.1.1 and 26.1.2 using the shared RC1 candidate: launch, create/load world, creative tab and all colours, textures/models, placement/orientation, crafting, stonecutting, recipe unlocks, normal drops, single/double concrete and brick slab drops, wall/fence connectivity, gates/buttons, save/reload and loading a backup of an existing world. Combined with 26.2 and 26.3, final RC1 client results are 75/75 passes. Three distributable builds are validated by user gameplay testing. Loader/API versions not supplied; minimum-loader validation and final release packaging/approval remain outstanding. No release published.
+
+## Minecraft 26.4 compatibility — 2026-12-08
+
+Run 48130823081 (#57), commit 4e3dc81844e9f453d381b0b273470237ec516cf7, passed all six jobs. 26.4 uses Loom 1.19.7 / Gradle 9.8.1 in the isolated CI probe, shared 26.3 recipe adapter and Fabric Loader 0.20.0. Native datagen, resource audit and dedicated server smoke passed. Client testing and cross-version binary sharing remain unverified. Translation generator covers 16 additional locales; linguistic review and explicit packaged locale audit remain outstanding. No publication.
