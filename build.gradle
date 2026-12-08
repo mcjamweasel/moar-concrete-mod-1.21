@@ -79,3 +79,33 @@ publishing {
 		// retrieving dependencies.
 	}
 }
+ // Minecraft 26.3 changes only the recipe provider factory and constructor.
+ // Generate the target-specific provider from the shared source without editing it.
+if (project.minecraft_version.toString() == '26.3') {
+    def recipePath = 'net/mcjamweasel/moarconcrete/datagen/ModRecipeProvider.java'
+    def recipeSource = layout.projectDirectory.file("src/main/java/${recipePath}")
+    def generatedRecipe = layout.buildDirectory.dir('generated/recipe-provider')
+    def generateRecipeProvider = tasks.register('generateRecipeProvider') {
+        inputs.file(recipeSource)
+        outputs.dir(generatedRecipe)
+        doLast {
+            def source = recipeSource.asFile.getText('UTF-8')
+            def oldFactory = 'HolderLookup.Provider wrapperLookup, RecipeOutput recipeExporter'
+            def oldConstructor = 'new RecipeProvider(wrapperLookup, recipeExporter)'
+            if (!source.contains(oldFactory) || !source.contains(oldConstructor)) {
+                throw new GradleException('Shared recipe provider signature changed; update 26.3 adapter')
+            }
+            source = source.replace(oldFactory, 'HolderLookup.Provider wrapperLookup, net.minecraft.data.worldgen.BootstrapContext<net.minecraft.world.item.crafting.Recipe<?>> recipes, net.minecraft.data.worldgen.BootstrapContext<net.minecraft.advancements.Advancement> advancements')
+                    .replace(oldConstructor, 'new RecipeProvider(recipes, advancements)')
+            def target = generatedRecipe.get().file(recipePath).asFile
+            target.parentFile.mkdirs()
+            target.setText(source, 'UTF-8')
+        }
+    }
+    sourceSets.main.java.exclude { element ->
+        element.file == recipeSource.asFile
+    }
+    sourceSets.main.java.srcDir(generatedRecipe)
+    tasks.named('compileJava') { dependsOn(generateRecipeProvider) }
+    tasks.named('sourcesJar') { dependsOn(generateRecipeProvider) }
+}
