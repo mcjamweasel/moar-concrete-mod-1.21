@@ -101,7 +101,7 @@ jobs:
               raise SystemExit('Legacy concrete references remain:\n' + '\n'.join(matches))
           print('No legacy vanilla concrete field references remain')
           PY
-      - name: Isolate runtime compilation from datagen
+      - name: Set target Minecraft metadata
         if: matrix.minecraft == '26.2' || matrix.minecraft == '26.3'
         env:
           MC_VERSION: ${{ matrix.minecraft }}
@@ -111,14 +111,10 @@ jobs:
           from pathlib import Path
           p=Path('src/main/resources/fabric.mod.json')
           d=json.loads(p.read_text())
-          d['entrypoints'].pop('fabric-datagen',None)
           d['depends']['minecraft']=os.environ['MC_VERSION']
           p.write_text(json.dumps(d,indent=2)+'\n')
           PY
-          printf '\n' >> build.gradle
-          cat >> build.gradle <<'EOF'
-          sourceSets.main.java.exclude '**/datagen/**', '**/MoarConcreteDataGenerator.java'
-          EOF
+
       - name: Adapt recipe advancement requirements for Minecraft 26.3
         if: matrix.minecraft == '26.3'
         run: |
