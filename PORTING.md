@@ -53,3 +53,7 @@ User reported all 15 checks passed independently on 26.1, 26.1.1 and 26.1.2 usin
 ## Minecraft 26.4 compatibility — 2026-12-08
 
 Run 48130823081 (#57), commit 4e3dc81844e9f453d381b0b273470237ec516cf7, passed all six jobs. 26.4 uses Loom 1.19.7 / Gradle 9.8.1 in the isolated CI probe, shared 26.3 recipe adapter and Fabric Loader 0.20.0. Native datagen, resource audit and dedicated server smoke passed. Client testing and cross-version binary sharing remain unverified. Translation generator covers 16 additional locales; linguistic review and explicit packaged locale audit remain outstanding. No publication.
+
+## RC2 and shared binary probe
+
+Run 48137793716 (#59) passed all six jobs including packaged locale audits (17 locales, 145 keys each). Run 48138723595 (#60) passed all seven jobs including a 26.3 compiled JAR with Minecraft metadata extended to 26.4, on a 26.4 dedicated server. This is a server smoke test only; client gameplay and shared resource equivalence remain unverified. The probe artifact is experimental, not a published release. Linguistic review remains outstanding.
