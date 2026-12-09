@@ -113,40 +113,6 @@ if (project.minecraft_version.toString() in ['26.3', '26.4']) {
 }
 
 
- // Generate locale resources from a shared vocabulary, independent of Minecraft APIs.
-def localeVocabulary = layout.projectDirectory.file('localization/vocabulary.json')
-def englishLocale = layout.projectDirectory.file('src/main/resources/assets/moarconcrete/lang/en_us.json')
-def generatedLocales = layout.buildDirectory.dir('generated/localization')
-def generateLocales = tasks.register('generateLocales') {
-    inputs.files(localeVocabulary, englishLocale)
-    outputs.dir(generatedLocales)
-    doLast {
-        def parser = new groovy.json.JsonSlurper()
-        def english = parser.parse(englishLocale.asFile)
-        def vocabulary = parser.parse(localeVocabulary.asFile)
-        def colors = 'white light_gray gray black brown red orange yellow lime green cyan light_blue blue purple magenta pink'.split(' ')
-        def types = 'stairs slab wall fence gate button bricks brick_slab panel'.split(' ')
-        def root = generatedLocales.get().asFile
-        project.delete(root)
-        vocabulary.each { locale, row ->
-            def translatedColors = row[0].split('\\|')
-            def patterns = row[1].split('\\|')
-            assert translatedColors.size() == colors.size()
-            assert patterns.size() == types.size()
-            def entries = ['itemgroup.moarconcrete.blocks_group': row[2]]
-            colors.eachWithIndex { color, c ->
-                types.eachWithIndex { type, t ->
-                    entries["block.moarconcrete.${color}_concrete_${type}".toString()] = patterns[t].replace('@', translatedColors[c])
-                }
-            }
-            assert entries.keySet() == english.keySet() : "Translation keys differ for ${locale}"
-            def target = new File(root, "assets/moarconcrete/lang/${locale}.json")
-            target.parentFile.mkdirs()
-            target.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(entries)) + '\n', 'UTF-8')
-        }
-    }
-}
-tasks.named('processResources') {
-    dependsOn(generateLocales)
-    from(generatedLocales)
-}
+ 
+ext.sharedSourceRoot = projectDir
+apply from: 'gradle/localization.gradle'
