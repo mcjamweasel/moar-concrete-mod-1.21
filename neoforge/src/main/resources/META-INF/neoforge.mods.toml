@@ -1,0 +1,21 @@
+license="MIT"
+issueTrackerURL="https://github.com/mcjamweasel/moar-concrete-mod-1.21/issues"
+[[mods]]
+modId="moarconcrete"
+version="${mod_version}"
+displayName="Moar Concrete"
+authors="McJamweasel"
+description="Adds moar concrete: slabs, stairs, walls, fences, gates, bricks, panels and buttons."
+logoFile="assets/moarconcrete/icon.png"
+[[dependencies.moarconcrete]]
+modId="neoforge"
+type="required"
+versionRange="[${neo_version},)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.moarconcrete]]
+modId="minecraft"
+type="required"
+versionRange="[${minecraft_version}]"
+ordering="NONE"
+side="BOTH"
