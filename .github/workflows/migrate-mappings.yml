@@ -569,3 +569,112 @@ jobs:
           name: moarconcrete-neoforge-2.1.0-alpha.1-mc${{ matrix.minecraft }}
           path: neoforge/build/libs/*.jar
           if-no-files-found: error
+
+  neoforge-shared-probe:
+    if: github.ref == 'refs/heads/porting/multiloader'
+    needs: neoforge
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {base: '26.1', minecraft: '26.1', neo: '26.1.0.19-beta', range: '[26.1,26.1.2]'}
+          - {base: '26.1', minecraft: '26.1.1', neo: '26.1.1.15-beta', range: '[26.1,26.1.2]'}
+          - {base: '26.1', minecraft: '26.1.2', neo: '26.1.2.130', range: '[26.1,26.1.2]'}
+          - {base: '26.3', minecraft: '26.3', neo: '26.3.0.119', range: '[26.3,26.4]'}
+          - {base: '26.3', minecraft: '26.4', neo: '26.4.0.0-beta', range: '[26.3,26.4]'}
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: actions/download-artifact@v4
+        with:
+          name: moarconcrete-neoforge-2.1.0-alpha.1-mc${{ matrix.base }}
+          path: neoforge/build/libs
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-datagen-${{ matrix.minecraft }}
+          path: native-resources
+      - name: Compare native resources and widen Minecraft metadata
+        env:
+          BASE: ${{ matrix.base }}
+          MC_RANGE: ${{ matrix.range }}
+        run: |
+          python3 - <<'PY'
+          import json, os, zipfile
+          from pathlib import Path
+          root = Path('native-resources')
+          jars = list(Path('neoforge/build/libs').glob('*.jar'))
+          assert len(jars) == 1, jars
+          jar = jars[0]
+          tmp = jar.with_suffix('.tmp')
+          with zipfile.ZipFile(jar) as src, zipfile.ZipFile(tmp, 'w') as dst:
+              native = {p.relative_to(root).as_posix(): json.loads(p.read_text()) for p in root.rglob('*.json')}
+              assert native
+              for name, data in native.items():
+                  assert json.loads(src.read(name)) == data, name
+              packaged = {n for n in src.namelist() if n.endswith('.json') and n.startswith('data/')}
+              assert packaged == {n for n in native if n.startswith('data/')}, 'Data resource set differs'
+              for entry in src.infolist():
+                  data = src.read(entry)
+                  if entry.filename == 'META-INF/neoforge.mods.toml':
+                      old = ('versionRange="[' + os.environ['BASE'] + ']"').encode()
+                      assert data.count(old) == 1
+                      data = data.replace(old, ('versionRange="' + os.environ['MC_RANGE'] + '"').encode())
+                  dst.writestr(entry, data)
+          tmp.replace(jar)
+          PY
+      - name: Install NeoForge dedicated server
+        env:
+          NEO_VERSION: ${{ matrix.neo }}
+        run: |
+          mkdir -p neo-server/mods
+          curl --fail --retry 3 -L "https://maven.neoforged.net/releases/net/neoforged/neoforge/$NEO_VERSION/neoforge-$NEO_VERSION-installer.jar" -o neo-server/installer.jar
+          cp neoforge/build/libs/*.jar neo-server/mods/
+          cd neo-server
+          java -jar installer.jar --installServer
+          printf 'eula=true\n' > eula.txt
+          printf 'server-ip=127.0.0.1\nview-distance=2\nsimulation-distance=2\n' > server.properties
+      - name: Smoke test packaged NeoForge mod
+        timeout-minutes: 8
+        run: |
+          python3 - <<'PY'
+          import subprocess, threading, queue, time
+          p = subprocess.Popen(['bash','run.sh','nogui'], cwd='neo-server', stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+          q = queue.Queue()
+          def read():
+              for line in p.stdout: q.put(line)
+              q.put(None)
+          threading.Thread(target=read, daemon=True).start()
+          ready, registered, errors = False, False, []
+          deadline = time.monotonic() + 360
+          try:
+              while time.monotonic() < deadline:
+                  try: line = q.get(timeout=1)
+                  except queue.Empty: continue
+                  if line is None: break
+                  print(line, end='', flush=True)
+                  if 'Registered 160 Moar Concrete blocks' in line: registered = True
+                  if 'Registry loading errors' in line or ('moarconcrete' in line.lower() and ('/ERROR]' in line or 'Failed to parse' in line)): errors.append(line)
+                  if 'Done (' in line and not ready:
+                      ready = True
+                      p.stdin.write('stop\n')
+                      p.stdin.flush()
+              code = p.wait(timeout=20)
+              assert ready and registered and not errors and code == 0, (ready, registered, errors, code)
+          finally:
+              if p.poll() is None: p.kill(); p.wait()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: neoforge-shared-probe-logs-${{ matrix.minecraft }}
+          path: neo-server/logs/
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: neoforge-shared-probe-${{ matrix.base }}-on-${{ matrix.minecraft }}
+          path: neoforge/build/libs/*.jar
+          if-no-files-found: error
