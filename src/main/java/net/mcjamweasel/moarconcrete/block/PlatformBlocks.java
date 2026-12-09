@@ -60,7 +60,7 @@ final class PlatformBlocks {
     public static void registerModBlocks(){
         MoarConcrete.LOGGER.info("Registering ModBlocks for " + MoarConcrete.MOD_ID);
 
-        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COLORED_BLOCKS).register(ModBlocks::addBLockToGroup);
-        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.REDSTONE_BLOCKS).register(ModBlocks::addButtonToGroup);
+        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COLORED_BLOCKS).register(PlatformBlocks::addBLockToGroup);
+        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.REDSTONE_BLOCKS).register(PlatformBlocks::addButtonToGroup);
     }
 }
