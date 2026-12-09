@@ -566,7 +566,7 @@ jobs:
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         with:
-          name: moarconcrete-neoforge-2.1.0-alpha.1-mc${{ matrix.minecraft }}
+          name: moarconcrete-neoforge-2.1.0-mc${{ matrix.minecraft }}
           path: neoforge/build/libs/*.jar
           if-no-files-found: error
 
@@ -591,7 +591,7 @@ jobs:
           java-version: '25'
       - uses: actions/download-artifact@v4
         with:
-          name: moarconcrete-neoforge-2.1.0-alpha.1-mc${{ matrix.base }}
+          name: moarconcrete-neoforge-2.1.0-mc${{ matrix.base }}
           path: neoforge/build/libs
       - uses: actions/download-artifact@v4
         with:
@@ -677,4 +677,44 @@ jobs:
         with:
           name: neoforge-shared-probe-${{ matrix.base }}-on-${{ matrix.minecraft }}
           path: neoforge/build/libs/*.jar
+          if-no-files-found: error
+
+  neoforge-distribution:
+    if: github.ref == 'refs/heads/porting/multiloader'
+    needs: [neoforge-shared-probe, shared-binary-validation]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: neoforge-shared-probe-26.1-on-26.1
+          path: candidates/26.1
+      - uses: actions/download-artifact@v4
+        with:
+          name: moarconcrete-neoforge-2.1.0-mc26.2
+          path: candidates/26.2
+      - uses: actions/download-artifact@v4
+        with:
+          name: neoforge-shared-probe-26.3-on-26.3
+          path: candidates/26.3
+      - name: Collect validated distribution without changing binaries
+        run: |
+          mkdir dist
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil, zipfile
+          for base, label in [('26.1','26.1.x'),('26.2','26.2'),('26.3','26.3-26.4')]:
+              jars = list((Path('candidates') / base).glob('*.jar'))
+              assert len(jars) == 1, jars
+              with zipfile.ZipFile(jars[0]) as z:
+                  meta = z.read('META-INF/neoforge.mods.toml').decode()
+                  assert 'version="2.1.0+mc' in meta, meta
+                  assert 'fabric.mod.json' not in z.namelist()
+              shutil.copyfile(jars[0], Path('dist') / f'moarconcrete-neoforge-2.1.0-mc{label}.jar')
+          PY
+          cd dist
+          sha256sum *.jar > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: moarconcrete-neoforge-2.1.0-distribution
+          path: dist/
           if-no-files-found: error
