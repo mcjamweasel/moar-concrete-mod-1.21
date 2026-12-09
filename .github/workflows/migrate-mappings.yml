@@ -2,7 +2,7 @@ name: Minecraft 26.x validation
 on:
   workflow_dispatch:
   push:
-    branches: ['porting/26.x']
+    branches: ['porting/26.x', 'porting/multiloader']
 concurrency:
   group: moarconcrete-${{ github.ref }}
   cancel-in-progress: true
@@ -52,6 +52,11 @@ jobs:
           path: |
             build/libs/*.jar
             !build/libs/*-sources.jar
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-datagen-26.1
+          path: src/main/generated/
           if-no-files-found: error
   compatibility:
     needs: validate
@@ -453,4 +458,114 @@ jobs:
         with:
           name: moarconcrete-2.0.0-mc26.3-26.4
           path: build/libs/*.jar
+          if-no-files-found: error
+
+  neoforge:
+    needs: compatibility
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {minecraft: '26.1', neo: '26.1.0.19-beta'}
+          - {minecraft: '26.1.1', neo: '26.1.1.15-beta'}
+          - {minecraft: '26.1.2', neo: '26.1.2.130'}
+          - {minecraft: '26.2', neo: '26.2.0.95'}
+          - {minecraft: '26.3', neo: '26.3.0.119'}
+          - {minecraft: '26.4', neo: '26.4.0.0-beta'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-datagen-${{ matrix.minecraft }}
+          path: native-resources
+      - name: Build NeoForge candidate
+        env:
+          MC_VERSION: ${{ matrix.minecraft }}
+          NEO_VERSION: ${{ matrix.neo }}
+        run: |
+          if [ "$MC_VERSION" = 26.4 ]; then
+            sed -i -E 's/gradle-[0-9.]+-bin.zip/gradle-9.8.1-bin.zip/' gradle/wrapper/gradle-wrapper.properties
+          fi
+          bash gradlew -p neoforge build --no-daemon -Pminecraft_version="$MC_VERSION" -Pneo_version="$NEO_VERSION" -Pgenerated_resources="$PWD/native-resources"
+      - name: Audit NeoForge packaged resources
+        run: |
+          python3 - <<'PY'
+          import json, zipfile
+          from pathlib import Path
+          jar = next(Path('neoforge/build/libs').glob('*.jar'))
+          with zipfile.ZipFile(jar) as z:
+              names = set(z.namelist())
+              assert 'META-INF/neoforge.mods.toml' in names
+              assert 'fabric.mod.json' not in names
+              assert not any(n.startswith('net/fabricmc/') for n in names)
+              for p in Path('native-resources').rglob('*.json'):
+                  name = p.relative_to('native-resources').as_posix()
+                  assert json.loads(z.read(name)) == json.loads(p.read_text()), name
+              root = 'assets/moarconcrete/lang/'
+              english = json.loads(z.read(root + 'en_us.json'))
+              assert len(english) == 145
+              locales = [n for n in names if n.startswith(root) and n.endswith('.json')]
+              assert len(locales) == 17
+              for n in locales:
+                  assert json.loads(z.read(n)).keys() == english.keys(), n
+              print('Native resources and all 17 locales verified')
+          PY
+      - name: Install NeoForge dedicated server
+        env:
+          NEO_VERSION: ${{ matrix.neo }}
+        run: |
+          mkdir -p neo-server/mods
+          curl --fail --retry 3 -L "https://maven.neoforged.net/releases/net/neoforged/neoforge/$NEO_VERSION/neoforge-$NEO_VERSION-installer.jar" -o neo-server/installer.jar
+          cp neoforge/build/libs/*.jar neo-server/mods/
+          cd neo-server
+          java -jar installer.jar --installServer
+          printf 'eula=true\n' > eula.txt
+          printf 'server-ip=127.0.0.1\nview-distance=2\nsimulation-distance=2\n' > server.properties
+      - name: Smoke test packaged NeoForge mod
+        timeout-minutes: 8
+        run: |
+          python3 - <<'PY'
+          import subprocess, threading, queue, time
+          p = subprocess.Popen(['bash','run.sh','nogui'], cwd='neo-server', stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+          q = queue.Queue()
+          def read():
+              for line in p.stdout: q.put(line)
+              q.put(None)
+          threading.Thread(target=read, daemon=True).start()
+          ready, registered, errors = False, False, []
+          deadline = time.monotonic() + 360
+          try:
+              while time.monotonic() < deadline:
+                  try: line = q.get(timeout=1)
+                  except queue.Empty: continue
+                  if line is None: break
+                  print(line, end='', flush=True)
+                  if 'Registered 160 Moar Concrete blocks' in line: registered = True
+                  if 'Registry loading errors' in line or ('moarconcrete' in line.lower() and ('/ERROR]' in line or 'Failed to parse' in line)): errors.append(line)
+                  if 'Done (' in line and not ready:
+                      ready = True
+                      p.stdin.write('stop\n')
+                      p.stdin.flush()
+              code = p.wait(timeout=20)
+              assert ready and registered and not errors and code == 0, (ready, registered, errors, code)
+          finally:
+              if p.poll() is None: p.kill(); p.wait()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: neoforge-logs-${{ matrix.minecraft }}
+          path: neo-server/logs/
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: moarconcrete-neoforge-2.1.0-alpha.1-mc${{ matrix.minecraft }}
+          path: neoforge/build/libs/*.jar
           if-no-files-found: error
