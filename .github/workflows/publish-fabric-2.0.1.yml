@@ -1,0 +1,59 @@
+name: Publish approved Fabric 2.0.1
+on:
+  push:
+    branches: [release/fabric-2.0.1]
+    paths: ['.github/workflows/publish-fabric-2.0.1.yml']
+permissions:
+  contents: write
+concurrency: publish-moar-concrete-fabric-2.0.1
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Reconstruct and verify the exact approved JAR
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          cd "$work"
+          curl --fail --silent --show-error --location --retry 3 "https://github.com/$GH_REPO/releases/download/v2.0.0/moarconcrete-2.0.0%2Bmc26.3.jar" -o artifact.jar
+          echo 'c46127e4391f11369a92a38a74db7ebeb8efe732a50ec6521b4e6e87d926365e  artifact.jar' | sha256sum -c
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GH_REPO/contents/release/fabric-2.0.1.patch?ref=$GITHUB_SHA" > exact.patch
+          git init -q
+          git apply --check exact.patch
+          git apply exact.patch
+          asset='moarconcrete-2.0.1+mc26.3.jar'
+          mv artifact.jar "$RUNNER_TEMP/$asset"
+          cd "$RUNNER_TEMP"
+          echo "9df5f1e7e6a3a3e0af25cee2258583088de9b8623d3ec8e8fe632ddadfde1f62  $asset" | sha256sum -c
+      - name: Stage, verify and publish the GitHub release
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          tag='v2.0.1'
+          asset='moarconcrete-2.0.1+mc26.3.jar'
+          if gh release view "$tag" >/dev/null 2>&1 || git ls-remote --exit-code "https://github.com/$GH_REPO.git" "refs/tags/$tag" >/dev/null; then
+            echo "Refusing to overwrite existing release or tag $tag"
+            exit 1
+          fi
+          cat > moar-notes.md <<'EOF'
+          Fabric-only patch release adding support for Minecraft Java Edition **26.4.1**. The same JAR also supports **26.3 and 26.4**. This is a metadata-only update to the shared 2.0.0 JAR.
+
+          - Download `moarconcrete-2.0.1+mc26.3.jar` for any of these three Minecraft versions. Use Java 25, Fabric Loader (tested with 0.20.1), and the Fabric API for your Minecraft version.
+          - For Minecraft 26.1, 26.1.1, 26.1.2, or 26.2, keep using the corresponding [2.0.0 release file](https://github.com/mcjamweasel/moar-concrete-mod-1.21/releases/tag/v2.0.0).
+          - This release does not include a NeoForge build.
+
+          The exact release JAR passed dedicated-server smoke tests on all three supported versions, plus a client launch and copied-world upgrade to 26.4.1. It also passed the maintainer's in-game test.
+
+          SHA-256: `9df5f1e7e6a3a3e0af25cee2258583088de9b8623d3ec8e8fe632ddadfde1f62`
+          EOF
+          gh release create "$tag" "$asset" --target "$GITHUB_SHA" --draft --title 'Moar Concrete 2.0.1 (Fabric)' --notes-file moar-notes.md
+          mkdir download-check
+          gh release download "$tag" --pattern "$asset" --dir download-check
+          cmp "$asset" "download-check/$asset"
+          gh release edit "$tag" --draft=false --latest
+          gh release view "$tag" --json url,isDraft,isPrerelease,assets
