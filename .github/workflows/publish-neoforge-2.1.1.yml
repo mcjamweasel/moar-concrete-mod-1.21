@@ -1,0 +1,57 @@
+name: Publish approved NeoForge 2.1.1
+on:
+  push:
+    branches: [release/neoforge-2.1.1]
+    paths: ['.github/workflows/publish-neoforge-2.1.1.yml']
+permissions:
+  contents: write
+concurrency: publish-moar-concrete-neoforge-2.1.1
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Reconstruct and verify the exact approved JAR
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          cd "$work"
+          curl --fail --silent --show-error --location --retry 3 'https://mediafilez.forgecdn.net/files/10174/27/moarconcrete-neoforge-2.1.0-mc26.3-26.4.jar' -o artifact.jar
+          echo 'f43b33d1386d7573ef0474f24d97902e70eb4e22ecfdef24b88b919667dcfaef  artifact.jar' | sha256sum -c
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GH_REPO/contents/release/neoforge-2.1.1.patch?ref=$GITHUB_SHA" > exact.patch
+          git init -q
+          git apply --check exact.patch
+          git apply exact.patch
+          asset='moarconcrete-neoforge-2.1.1-mc26.3-26.4.1.jar'
+          mv artifact.jar "$RUNNER_TEMP/$asset"
+          cd "$RUNNER_TEMP"
+          echo "983f50b85c5cb5d2a0e8b7afe8b862b93b357495b077ca28d4a358497d9d26ac  $asset" | sha256sum -c
+      - name: Stage, verify and publish the GitHub release
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          tag='v2.1.1'
+          asset='moarconcrete-neoforge-2.1.1-mc26.3-26.4.1.jar'
+          if gh release view "$tag" >/dev/null 2>&1 || git ls-remote --exit-code "https://github.com/$GH_REPO.git" "refs/tags/$tag" >/dev/null; then
+            echo "Refusing to overwrite existing release or tag $tag"
+            exit 1
+          fi
+          cat > moar-notes.md <<'EOF'
+          NeoForge-only patch release adding support for Minecraft Java Edition **26.4.1**. The same JAR supports **26.3 and 26.4**. No Java code or assets changed from the shared 2.1.0 JAR.
+
+          - Requires Java 25 and NeoForge for your Minecraft version. Tested with NeoForge 26.3.0.119, 26.4.0.34-beta and 26.4.1.1-beta respectively.
+          - The exact release JAR passed dedicated-server placement, save/reload and single/double slab drop tests on all three versions. All 160 blocks were preserved upgrading a copy of a 26.4 world to 26.4.1. The maintainer also passed an in-game test.
+          - For Minecraft 26.1.x and 26.2, keep using the corresponding [2.1.0 files](https://www.curseforge.com/minecraft/mc-mods/moar-concrete/files). For Fabric, see [2.0.1](https://github.com/mcjamweasel/moar-concrete-mod-1.21/releases/tag/v2.0.1).
+
+          SHA-256: `983f50b85c5cb5d2a0e8b7afe8b862b93b357495b077ca28d4a358497d9d26ac`
+          EOF
+          gh release create "$tag" "$asset" --target "$GITHUB_SHA" --draft --latest=false --title 'Moar Concrete 2.1.1 (NeoForge)' --notes-file moar-notes.md
+          mkdir download-check
+          gh release download "$tag" --pattern "$asset" --dir download-check
+          cmp "$asset" "download-check/$asset"
+          gh release edit "$tag" --draft=false --latest=false
+          gh release view "$tag" --json url,isDraft,isPrerelease,assets
